@@ -42,6 +42,18 @@ const server=http.createServer((req,res)=>{
    return {persisted:persisted.status,applied:applied.find(x=>x.applyId===input.applyId)?.status,finalized,revision,after:after.some(x=>x.applyId===input.applyId),replay:replay.status};
   },journalInput);
   assert.deepEqual(journalResult,{persisted:'prepared',applied:'local-applied',finalized:1,revision:1,after:false,replay:'already-finalized'},'journal must survive reload, finalize and deduplicate replay');
+  // Simulate interruption after the local-apply marker: recovery must finalize without replaying the domain mutation.
+  const appliedInput={accountId:'11111111-1111-4111-8111-111111111111',entityType:'task',entityId:'55555555-5555-4555-8555-555555555555',localId:'smoke-applied-task',remoteRevision:1,operation:'upsert',ciphertext:'test-ciphertext-applied',applyId:'66666666-6666-4666-8666-666666666666'};
+  await page.evaluate(async input=>{await window.RavandSyncApplyJournal.prepare(input);await window.RavandSyncApplyJournal.markLocalApplied(input.applyId)},appliedInput);
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>window.RavandSyncApplyJournal&&window.RavandApp);
+  const appliedRecovery=await page.evaluate(async input=>{
+   const J=window.RavandSyncApplyJournal,rows=await J.recoverable(input.accountId),row=rows.find(x=>x.applyId===input.applyId);
+   if(!row||row.status!=='local-applied')throw Error('local-applied journal entry did not survive reload');
+   const finalized=await J.finalize(input.applyId),revision=await J.getRevision(input.accountId,input.entityType,input.entityId),after=await J.recoverable(input.accountId);
+   return {status:row.status,finalized,revision,remaining:after.some(x=>x.applyId===input.applyId)};
+  },appliedInput);
+  assert.deepEqual(appliedRecovery,{status:'local-applied',finalized:1,revision:1,remaining:false},'local-applied recovery must finalize after reload without reapplying local state');
   assert.equal(await page.locator('#gs').count(),1,'search input ID must be unique');
   assert.equal(await page.locator('#side .sidebar-group').count(),4,'sidebar groups should be rendered');
   assert.equal(await page.locator('#side .sidebar-create').count(),1,'create task action should be visible');assert.equal(await page.locator('.home-create').count(),1,'dashboard should expose a clear first-task action');assert.ok(await page.locator('.empty-mini').count()>=2,'first-run project and notes areas should explain how to start');await page.locator('#side [data-go="projects"]').click();await page.waitForSelector('#main .grid');assert.ok((await page.locator('#main').innerText()).includes('پروژه‌ای ثبت نشده'),'projects feature should render a clear empty state');await page.locator('#side [data-go="home"]').click();
