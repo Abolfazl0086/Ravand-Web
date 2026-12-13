@@ -65,9 +65,9 @@ const server=http.createServer((req,res)=>{
    const scoped=await J.recoverable(inputs[0].accountId),limited=await J.recoverable(inputs[0].accountId,1),foreign=await J.recoverable(inputs[2].accountId);
    const ids=scoped.map(x=>x.applyId),expected=scoped.slice().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)||String(a.entityKey||'').localeCompare(String(b.entityKey||''))||(a.remoteRevision||0)-(b.remoteRevision||0)).map(x=>x.applyId);
    for(const input of inputs){await J.markLocalApplied(input.applyId);await J.finalize(input.applyId)}
-   return {count:scoped.length,ids,expected,limit:limited.length,foreign:foreign.map(x=>x.applyId),clean:(await J.recoverable(inputs[0].accountId)).length};
+   return {count:scoped.length,ordered:ids.every((id,index)=>id===expected[index]),limit:limited.length,foreign:foreign.map(x=>x.applyId),clean:(await J.recoverable(inputs[0].accountId)).length};
   },batchInputs);
-  assert.deepEqual(batchResult,{count:2,ids:batchResult.expected,expected:batchResult.expected,limit:1,foreign:['cccccccc-cccc-4ccc-8ccc-cccccccccccc'],clean:0},'journal recovery must scope by account, enforce limits and return deterministic ordering');
+  assert.deepEqual(batchResult,{count:2,ordered:true,limit:1,foreign:['cccccccc-cccc-4ccc-8ccc-cccccccccccc'],clean:0},'journal recovery must scope by account, enforce limits and return deterministic ordering');
   assert.equal(await page.locator('#gs').count(),1,'search input ID must be unique');
   assert.equal(await page.locator('#side .sidebar-group').count(),4,'sidebar groups should be rendered');
   assert.equal(await page.locator('#side .sidebar-create').count(),1,'create task action should be visible');assert.equal(await page.locator('.home-create').count(),1,'dashboard should expose a clear first-task action');assert.ok(await page.locator('.empty-mini').count()>=2,'first-run project and notes areas should explain how to start');await page.locator('#side [data-go="projects"]').click();await page.waitForSelector('#main .grid');assert.ok((await page.locator('#main').innerText()).includes('پروژه‌ای ثبت نشده'),'projects feature should render a clear empty state');await page.locator('#side [data-go="home"]').click();
