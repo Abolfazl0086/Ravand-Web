@@ -28,17 +28,20 @@ const server=http.createServer((req,res)=>{
   await page.goto(base,{waitUntil:'domcontentloaded'});
   await page.waitForSelector('#side .sidebar-group');
   await page.waitForFunction(()=>window.RavandApp&&window.RavandSearch&&window.RavandDashboard&&window.RavandProjectsFeature&&window.RavandTasksFeature&&window.RavandPlannerFeature&&window.RavandSettingsFeature&&window.RavandCloudIdentityMap&&window.RavandEncryptedOutbox&&window.RavandRv1Codec&&window.RavandSyncApplyJournal);
-  // Exercise the real IndexedDB journal, including recoverable status transitions and replay dedupe.
-  const journalResult=await page.evaluate(async()=>{
-   const J=window.RavandSyncApplyJournal,accountId='11111111-1111-4111-8111-111111111111',entityId='22222222-2222-4222-8222-222222222222',applyId='33333333-3333-4333-8333-333333333333';
-   const input={accountId,entityType:'task',entityId,localId:'smoke-task',remoteRevision:1,operation:'upsert',ciphertext:'test-ciphertext',applyId};
-   const prepared=await J.prepare(input),before=await J.recoverable(accountId);
-   await J.markLocalApplied(applyId);const applied=await J.recoverable(accountId);
-   const finalized=await J.finalize(applyId),revision=await J.getRevision(accountId,'task',entityId),after=await J.recoverable(accountId);
+  // Simulate process death after journal prepare: IndexedDB state must survive a full page reload.
+  const journalInput={accountId:'11111111-1111-4111-8111-111111111111',entityType:'task',entityId:'22222222-2222-4222-8222-222222222222',localId:'smoke-task',remoteRevision:1,operation:'upsert',ciphertext:'test-ciphertext',applyId:'33333333-3333-4333-8333-333333333333'};
+  await page.evaluate(async input=>window.RavandSyncApplyJournal.prepare(input),journalInput);
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>window.RavandSyncApplyJournal&&window.RavandApp);
+  const journalResult=await page.evaluate(async input=>{
+   const J=window.RavandSyncApplyJournal,rows=await J.recoverable(input.accountId),persisted=rows.find(x=>x.applyId===input.applyId);
+   if(!persisted)throw Error('prepared journal entry did not survive reload');
+   await J.markLocalApplied(input.applyId);const applied=await J.recoverable(input.accountId);
+   const finalized=await J.finalize(input.applyId),revision=await J.getRevision(input.accountId,input.entityType,input.entityId),after=await J.recoverable(input.accountId);
    const replay=await J.prepare({...input,applyId:'44444444-4444-4444-8444-444444444444'});
-   return {prepared:prepared.status,before:before.some(x=>x.applyId===applyId),applied:applied.find(x=>x.applyId===applyId)?.status,finalized,revision,after:after.some(x=>x.applyId===applyId),replay:replay.status};
-  });
-  assert.deepEqual(journalResult,{prepared:'prepared',before:true,applied:'local-applied',finalized:1,revision:1,after:false,replay:'already-finalized'},'IndexedDB apply journal should recover, finalize atomically and deduplicate replay');
+   return {persisted:persisted.status,applied:applied.find(x=>x.applyId===input.applyId)?.status,finalized,revision,after:after.some(x=>x.applyId===input.applyId),replay:replay.status};
+  },journalInput);
+  assert.deepEqual(journalResult,{persisted:'prepared',applied:'local-applied',finalized:1,revision:1,after:false,replay:'already-finalized'},'journal must survive reload, finalize and deduplicate replay');
   assert.equal(await page.locator('#gs').count(),1,'search input ID must be unique');
   assert.equal(await page.locator('#side .sidebar-group').count(),4,'sidebar groups should be rendered');
   assert.equal(await page.locator('#side .sidebar-create').count(),1,'create task action should be visible');assert.equal(await page.locator('.home-create').count(),1,'dashboard should expose a clear first-task action');assert.ok(await page.locator('.empty-mini').count()>=2,'first-run project and notes areas should explain how to start');await page.locator('#side [data-go="projects"]').click();await page.waitForSelector('#main .grid');assert.ok((await page.locator('#main').innerText()).includes('پروژه‌ای ثبت نشده'),'projects feature should render a clear empty state');await page.locator('#side [data-go="home"]').click();
