@@ -27,7 +27,7 @@ const server=http.createServer((req,res)=>{
   await page.route('https://fonts.gstatic.com/**',route=>route.abort());
   await page.goto(base,{waitUntil:'domcontentloaded'});
   await page.waitForSelector('#side .sidebar-group');
-  await page.waitForFunction(()=>window.RavandApp&&window.RavandSearch);
+  await page.waitForFunction(()=>window.RavandApp&&window.RavandSearch&&window.RavandCloudIdentityMap&&window.RavandEncryptedOutbox&&window.RavandRv1Codec&&window.RavandSyncApplyJournal);
   assert.equal(await page.locator('#gs').count(),1,'search input ID must be unique');
   assert.equal(await page.locator('#side .sidebar-group').count(),4,'sidebar groups should be rendered');
   assert.equal(await page.locator('#side .sidebar-create').count(),1,'create task action should be visible');assert.equal(await page.locator('.home-create').count(),1,'dashboard should expose a clear first-task action');assert.ok(await page.locator('.empty-mini').count()>=2,'first-run project and notes areas should explain how to start');

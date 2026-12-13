@@ -9,8 +9,8 @@ const shell=(sw.match(/const APP_SHELL = \[([^\]]+)\]/)||[])[1];assert.ok(shell,
 for(const p of ['./assets/css/app.css','./assets/icons/ravand-192.png','./assets/js/core/runtime.js','./assets/js/core/compatibility-integration.js','./assets/js/auth/auth-client.js'])assert.ok(fs.existsSync(p),p+' missing');
 assert.ok(html.includes('modern-ui.css?v=77'));
 assert.equal((html.match(/id="gs"/g)||[]).length,1,'global search input ID must be unique');
-assert.ok(html.includes('features/navigation.js?v=77'));assert.ok(html.includes('features/search.js?v=77'));
+assert.ok(html.includes('features/navigation.js?v=77'));assert.ok(html.includes('features/search.js?v=77'));assert.ok(html.includes('sync/cloud-identity-map.js?v=77'));assert.ok(html.includes('sync/encrypted-outbox.js?v=77'));assert.ok(html.includes('sync/rv1-codec-v1.js?v=77'));assert.ok(html.includes('sync/apply-journal.js?v=77'));
 assert.ok(!html.includes('03-locale.js')&&!html.includes('04-responsive-layout.js'));assert.ok(!html.includes('onclick="toggleSearch(event)"'));
 assert.ok(sw.includes('features/navigation.js')&&sw.includes('features/search.js')&&sw.includes('modern-ui.css'));assert.ok(!sw.includes('03-locale.js')&&!sw.includes('04-responsive-layout.js'));
-for(const p of ['./assets/css/modern-ui.css','./assets/js/features/navigation.js','./assets/js/features/search.js'])assert.ok(fs.existsSync(p),p+' missing');
+for(const p of ['./assets/css/modern-ui.css','./assets/js/features/navigation.js','./assets/js/features/search.js','./assets/js/sync/cloud-identity-map.js','./assets/js/sync/encrypted-outbox.js','./assets/js/sync/rv1-codec-v1.js','./assets/js/sync/apply-journal.js'])assert.ok(fs.existsSync(p),p+' missing');
 console.log('web/android repository boundary checks passed');
