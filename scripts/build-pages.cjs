@@ -24,7 +24,7 @@ function verifyCssReferences(directory){
   for(const reference of references){
    if(/^(?:data:|https?:|blob:|\\/\\/|#)/i.test(reference)||reference.startsWith('var('))continue;
    const clean=reference.split(/[?#]/,1)[0];if(!clean)continue;
-   const target=path.resolve(path.dirname(file),decodeURIComponent(clean));
+   const decoded=decodeURIComponent(clean),target=decoded.startsWith('/')?path.resolve(site,'.'+decoded):path.resolve(path.dirname(file),decoded);
    if(!target.startsWith(site+path.sep)||!fs.existsSync(target))throw new Error('Missing local CSS asset '+reference+' referenced by '+path.relative(site,file));
   }
  }
