@@ -7,8 +7,9 @@ The web app is served as a static GitHub Pages site under `/Ravand-Web/`. `index
 - `assets/js/00-application.js`: existing application bootstrap and UI runtime.
 - `assets/js/01-integration.js`: legacy workflow integration layer.
 - `assets/js/02-pwa-install.js`: install/update prompt and PWA lifecycle.
-- `assets/js/03-locale.js`: locale/text normalization and UI behavior.
-- `assets/js/04-responsive-layout.js`: responsive/mobile behavior.
+- `assets/js/features/navigation.js`: page context, mobile drawer lifecycle, and keyboard shortcuts.
+- `assets/js/features/search.js`: one accessible global search controller with keyboard result navigation.
+- `assets/css/modern-ui.css`: the tokenized design layer, grouped navigation, rail/drawer behavior and responsive search.
 - `assets/js/ravand-*.js`: authentication, device registration, synchronization, encryption, key-envelope, identity-map, outbox, codec and apply-journal modules.
 - `sw.js`: web-only Service Worker cache namespace and offline fallback.
 - `version.json`: web OTA counter. Never use it to infer Android release version.
@@ -24,6 +25,13 @@ The checked-in `supabase/` directory tracks the shared project's edge functions 
 - Never put credentials, plaintext keys, recovery secrets, or user content in logs or source control.
 - Preserve server-side authorization, device binding, replay/revision controls, and outbox/journal semantics.
 - Do not silently downgrade encryption or bypass validation to make a sync test pass.
+
+## UI contract
+- Keep index.html IDs unique; the global search input is the only gs input.
+- Shell features interact through window.RavandApp, not direct access to private localStorage keys.
+- Sidebar routes retain the existing data-go contract to preserve compatibility with the renderer.
+- Keyboard commands: Ctrl/Cmd+K or slash opens search; N opens task creation only outside editable controls; Escape closes search/drawer.
+- APP_SHELL in sw.js must include every versioned local CSS/JS shell dependency, and cache name/release counter must be bumped together.
 
 ## Planned refactor
 1. Add automated syntax and regression checks.
