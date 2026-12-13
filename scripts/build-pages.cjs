@@ -20,7 +20,7 @@ function verifyCssReferences(directory){
   if(entry.isDirectory()){verifyCssReferences(file);continue}
   if(!entry.isFile()||!entry.name.endsWith('.css'))continue;
   const css=fs.readFileSync(file,'utf8');
-  const references=[...css.matchAll(/url\\(\\s*(['"]?)(.*?)\\1\\s*\\)/gi)].map(match=>match[2].trim()).filter(Boolean);
+  const references=[...css.matchAll(/url\(\s*(['"]?)(.*?)\\1\s*\)/gi)].map(match=>match[2].trim()).filter(Boolean);
   for(const reference of references){
    if(/^(?:data:|https?:|blob:|\\/\\/|#)/i.test(reference)||reference.startsWith('var('))continue;
    const clean=reference.split(/[?#]/,1)[0];if(!clean)continue;
