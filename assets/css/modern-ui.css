@@ -14,7 +14,7 @@ body{background:radial-gradient(ellipse at 86% 0%,color-mix(in srgb,var(--ac) 8%
 button,input,select,textarea{transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,color .16s ease}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 65%,transparent);outline-offset:2px}
 button:disabled{cursor:not-allowed;opacity:.55}
-aside#side{width:274px;padding:18px 13px 14px;gap:12px;background:var(--side);border-inline-start:1px solid var(--bd);backdrop-filter:none;box-shadow:8px 0 34px #00000008;z-index:120}
+aside#side{width:274px;box-sizing:border-box;padding:18px 13px 14px;gap:12px;background:var(--side);border-inline-start:1px solid var(--bd);backdrop-filter:none;box-shadow:8px 0 34px #00000008;z-index:90}
 .sidebar-brand{display:flex;align-items:center;gap:11px;padding:5px 9px 13px;min-height:54px}
 .sidebar-brand-mark{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:14px;background:linear-gradient(145deg,color-mix(in srgb,var(--ac) 24%,var(--card)),var(--card2));color:var(--ac);border:1px solid color-mix(in srgb,var(--ac) 26%,var(--bd))}
 .sidebar-brand-mark svg{width:23px;height:23px}
@@ -42,7 +42,7 @@ aside#side{width:274px;padding:18px 13px 14px;gap:12px;background:var(--side);bo
 .sidebar-footer .rnd{margin:0;justify-content:flex-start;gap:8px}
 .sidebar-footer .rnd button{width:38px;height:38px;border-radius:12px;background:var(--card);color:var(--mu)}
 .sidebar-footer .rnd button:hover{border-color:var(--ac);color:var(--ac)}
-aside.cl{width:76px;padding:18px 9px 12px;opacity:1;border-inline-start:1px solid var(--bd);overflow:visible}
+aside.cl{width:76px;box-sizing:border-box;padding:18px 9px 12px;opacity:1;border-inline-start:1px solid var(--bd);overflow:visible}
 aside.cl>*{min-width:0;white-space:normal;width:100%}
 aside.cl .sidebar-brand{justify-content:center;padding-inline:0}
 aside.cl .sidebar-brand-copy,aside.cl .sidebar-create-label,aside.cl .sidebar-create kbd,aside.cl .sidebar-group-title,aside.cl .sidebar-footer .tip{display:none}
@@ -98,6 +98,10 @@ main>.ban p{color:var(--mu)}
 .nav-backdrop{display:none}
 .nav-backdrop[hidden]{display:none!important}
 @media(min-width:761px){
+ aside#side{top:64px!important;bottom:0!important;height:calc(100vh - 64px)!important;z-index:90}
+ aside#side.cl{transform:translateX(0)!important}
+ body:not(.scl) main{padding-inline-start:calc(274px + 24px)!important}
+ body.scl main{padding-inline-start:calc(76px + 24px)!important}
  aside.cl .nav{position:relative}
  aside.cl .nav:hover:after{content:attr(title);position:absolute;inset-inline-start:calc(100% + 12px);top:50%;transform:translateY(-50%);z-index:180;padding:7px 10px;border-radius:9px;background:var(--tx);color:var(--bg);font-size:11px;white-space:nowrap;box-shadow:var(--sh)}
 }
