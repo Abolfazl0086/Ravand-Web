@@ -37,7 +37,8 @@ try{
  if(!S.pr||typeof S.pr!=="object"||Array.isArray(S.pr))S.pr={...seed.pr};
  const validViews=["home","today","projects","proj","imp","done","calendar","notes","profile","late","plan","note","tags","settings"];
  if(!validViews.includes(S.view))S.view="home";
- if(!Number.isFinite(Number(S.sb)))S.sb=innerWidth>760?1:0;\n if(innerWidth<=760)S.sb=0;
+ if(!Number.isFinite(Number(S.sb)))S.sb=innerWidth>760?1:0;
+ if(innerWidth<=760)S.sb=0;
 }catch(stateError){S={...seed,projects:seed.projects.map(x=>({...x})),tasks:seed.tasks.map(x=>({...x})),nts:seed.nts.map(x=>({...x}))};}
 const dn0=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);if(S.d0!=null&&S.d0!==dn0)S.tasks.forEach(t=>{if(t.day!=null)t.day+=S.d0-dn0});S.d0=dn0;S.cd=0;S.day=0;S.cs=null;
 const save=()=>{if(window.__ravandStorageWriteBlocked)return;try{localStorage.setItem("rv1",JSON.stringify(S))}catch(e){}};
