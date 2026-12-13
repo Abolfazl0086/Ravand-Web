@@ -414,7 +414,7 @@
     button.disabled=true;const label=button.textContent;button.textContent='در حال بررسی...';
     const current=Number(document.querySelector('meta[name="ravand-version"]')?.content||0);
     try{
-      const response=await fetch('https://abolfazl0086.github.io/Ravand-Web/app.html?manual='+Date.now(),{cache:'no-store'});
+      const response=await fetch('https://abolfazl0086.github.io/Ravand-Web/index.html?manual='+Date.now(),{cache:'no-store'});
       if(!response.ok)throw new Error('network');
       const html=await response.text(),m=html.match(/name="ravand-version"\s+content="(\d+)"/),remote=m?Number(m[1]):0;
       if(!remote||html.length<5000||!html.includes('</html>'))throw new Error('invalid');
