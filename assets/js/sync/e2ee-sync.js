@@ -58,11 +58,13 @@
  }
  async function applyPageAndAck({session,deviceId,accountId,page,durableApply}){
   assert(typeof durableApply==='function','durable_apply_callback_required');
-  const records=await decryptPage(accountId,page);
-  // Callback must resolve only after the local transaction is committed.
-  await durableApply(records);
+  assert(page&&Array.isArray(page.changes),'invalid_sync_page');
   const cursor=page.next_cursor??page.nextCursor;
-  assert(cursor!==undefined&&cursor!==null,'page_cursor_missing');
+  assert(cursor!==undefined&&cursor!==null&&/^(0|[1-9][0-9]{0,18})$/.test(String(cursor)),'page_cursor_missing_or_invalid');
+  const records=await decryptPage(accountId,page);
+  // Fail closed: ACK only when the caller explicitly confirms durable commit.
+  const committed=await durableApply(records);
+  assert(committed===true||committed?.committed===true,'durable_apply_commit_not_confirmed');
   return await S.ack(session,deviceId,String(cursor));
  }
  root.RavandE2EESync=Object.freeze({encryptMutation,decryptChange,decryptPage,applyPageAndAck});
