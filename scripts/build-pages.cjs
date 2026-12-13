@@ -22,7 +22,7 @@ function verifyCssReferences(directory){
   const css=fs.readFileSync(file,'utf8');
   const references=[...css.matchAll(/url\(\s*(['"]?)(.*?)\1\s*\)/gi)].map(match=>match[2].trim()).filter(Boolean);
   for(const reference of references){
-   if(/^(?:data:|https?:|blob:|\\/\\/|#)/i.test(reference)||reference.startsWith('var('))continue;
+   if(/^(?:data:|https?:|blob:)/i.test(reference)||reference.startsWith('//')||reference.startsWith('#')||reference.startsWith('var('))continue;
    const clean=reference.split(/[?#]/,1)[0];if(!clean)continue;
    const decoded=decodeURIComponent(clean),target=decoded.startsWith('/')?path.resolve(site,'.'+decoded):path.resolve(path.dirname(file),decoded);
    if(!target.startsWith(site+path.sep)||!fs.existsSync(target))throw new Error('Missing local CSS asset '+reference+' referenced by '+path.relative(site,file));
