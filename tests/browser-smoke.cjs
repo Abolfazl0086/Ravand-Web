@@ -30,7 +30,7 @@ const server=http.createServer((req,res)=>{
   await page.waitForFunction(()=>window.RavandApp&&window.RavandSearch);
   assert.equal(await page.locator('#gs').count(),1,'search input ID must be unique');
   assert.equal(await page.locator('#side .sidebar-group').count(),4,'sidebar groups should be rendered');
-  assert.equal(await page.locator('#side .sidebar-create').count(),1,'create task action should be visible');
+  assert.equal(await page.locator('#side .sidebar-create').count(),1,'create task action should be visible');assert.equal(await page.locator('.home-create').count(),1,'dashboard should expose a clear first-task action');assert.ok(await page.locator('.empty-mini').count()>=2,'first-run project and notes areas should explain how to start');
   await page.locator('#hb').click();
   await page.waitForFunction(()=>document.querySelector('#side').classList.contains('cl'));
   const railMetrics=await page.locator('#side').evaluate(el=>({rect:el.getBoundingClientRect().width,width:getComputedStyle(el).width,min:getComputedStyle(el).minWidth,max:getComputedStyle(el).maxWidth,transform:getComputedStyle(el).transform,display:getComputedStyle(el).display}));console.log('desktop rail metrics',JSON.stringify(railMetrics));assert.ok(Math.abs(railMetrics.rect-76)<2,'desktop collapsed rail should remain visible: '+JSON.stringify(railMetrics));
@@ -58,7 +58,7 @@ const server=http.createServer((req,res)=>{
   await page.setViewportSize({width:390,height:844});
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.RavandApp&&document.querySelector('#side .sidebar-group'));
-  await page.waitForFunction(()=>window.RavandApp&&document.querySelector('#side').classList.contains('cl'));
+  await page.waitForFunction(()=>window.RavandApp&&document.querySelector('#side').classList.contains('cl'));assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'mobile layout should not overflow horizontally');
   assert.equal(await page.locator('#nav-backdrop').evaluate(el=>el.hidden),true,'mobile drawer should start closed');
   await page.locator('#hb').click();
   await page.waitForFunction(()=>document.querySelector('#side').classList.contains('open')&&!document.querySelector('#nav-backdrop').hidden);
