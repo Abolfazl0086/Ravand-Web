@@ -12,3 +12,5 @@ test('push drain acknowledges only server-confirmed applied mutations and blocks
 test('transport drain enforces account and device binding',()=>{assert.match(source,/session\?\.user\?\.id===accountId/);assert.match(source,/outbox_device_mismatch/);});
 
 test('pending scan filters due retries before limiting to avoid starvation',()=>{assert.match(source,/getAll\(accountId\)/);assert.match(source,/nextAttemptAt<=Date\.now\(\)[\s\S]*\.slice\(0,limit\)/);});
+
+test('outbox wire ciphertext is nonce||AES-GCM ciphertext, matching E2EE sync unpacker',()=>{assert.match(source,/function pack\(envelope\)/);assert.match(source,/base64\.decode\(envelope\.nonceBase64\)/);assert.match(source,/base64\.decode\(envelope\.ciphertextBase64\)/);assert.match(source,/encryptedPayloadBase64=pack\(encrypted\)/);assert.match(source,/baseEncryptedPayloadBase64=pack\(base\)/);assert.doesNotMatch(source,/b64\(enc\.encode\(JSON\.stringify\(encrypted\)\)\)/);});
