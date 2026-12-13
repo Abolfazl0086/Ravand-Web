@@ -3,7 +3,8 @@
  const app=window.RavandApp,wrap=document.querySelector('.global-search-wrap'),button=wrap&&wrap.querySelector('.search-toggle'),input=wrap&&wrap.querySelector('#gs');
  if(!app||!wrap||!button||!input)return;
  const safe=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const originalIcon=button.innerHTML,closeIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>';\n const results=document.createElement('div');results.className='sr ravand-search-results';results.id='ravand-search-results';results.setAttribute('role','listbox');results.setAttribute('aria-label','نتایج جستجو');results.hidden=true;wrap.appendChild(results);
+ const originalIcon=button.innerHTML,closeIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
+ const results=document.createElement('div');results.className='sr ravand-search-results';results.id='ravand-search-results';results.setAttribute('role','listbox');results.setAttribute('aria-label','نتایج جستجو');results.hidden=true;wrap.appendChild(results);
  input.setAttribute('aria-controls',results.id);input.setAttribute('aria-autocomplete','list');button.setAttribute('aria-controls',results.id);button.removeAttribute('onclick');
  let items=[],active=-1;
  function isOpen(){return wrap.classList.contains('open')}
