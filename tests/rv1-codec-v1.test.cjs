@@ -1,4 +1,4 @@
-const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const source=fs.readFileSync(require.resolve('../assets/js/ravand-rv1-codec-v1.js'),'utf8');
+const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const source=fs.readFileSync(require.resolve('../assets/js/sync/rv1-codec-v1.js'),'utf8');
 test('codec is an explicit allowlist and has no localStorage/network side effects',()=>{assert.match(source,/RavandRv1Codec/);assert.doesNotMatch(source,/localStorage|fetch\(|XMLHttpRequest/);});
 test('extracts stable UUID-backed projects, tasks, categories, milestones and notes',()=>{for(const t of ['project','task','category','milestone','note'])assert.match(source,new RegExp("entityType:'"+t+"'"));assert.match(source,/identityMap\.resolve\(accountId,'task',t\.id\)/);});
 test('task dates are converted from rv1 day offsets using the snapshot day anchor',()=>{assert.match(source,/snapshot\.d0/);assert.match(source,/scheduledDate=day\(Number\(snapshot\.d0\)\+Number\(t\.day\)\)/);assert.match(source,/recurrenceOverrides/);});

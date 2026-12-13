@@ -117,7 +117,7 @@ Supabase live project was migrated for epoch authority and the sync Edge Functio
 
 ## Coordinator implementation note (2026-12-12)
 
-- `ravand-account-keys.js` is loaded by both web entry documents but is inert until explicitly called.
+- `security/account-key-envelopes.js` is loaded by both web entry documents but is inert until explicitly called.
 - First-device initialization is confirmation-gated, creates epoch 1, stores a non-extractable CryptoKey, and retains a device-local self-envelope encrypted to that device's X25519 public key. This allows later controlled rewrapping without persisting raw DEK bytes.
 - `shareEpochWithApprovedDevice` requires the caller to explicitly assert approval and the server independently requires both source and target device IDs to be active. It must only be called after the app's trusted-device approval flow has verified the target.
 - `acceptEnvelope` accepts the server RPC's snake_case fields or normalized camelCase records, stores the non-extractable key and recipient-local self-envelope in one IndexedDB transaction, and never marks a device trusted by itself.
@@ -126,7 +126,7 @@ Supabase live project was migrated for epoch authority and the sync Edge Functio
 
 ## Encrypted sync adapter contract
 
-`ravand-e2ee-sync.js` is loaded by both web entry documents. It translates the v1 AES-GCM record envelope into the existing sync RPC binary field (12-byte nonce concatenated with ciphertext+tag, base64 transport), and reverses that representation on pull. It builds record AAD from the account UUID, entity type/id, server-assigned revision (expected revision + 1), operation, and epoch. Mutations use stable caller-provided mutation IDs and include encrypted base snapshots for revisions above zero; absent base snapshots are rejected to avoid silently creating incomplete conflict records.
+`sync/e2ee-sync.js` is loaded by both web entry documents. It translates the v1 AES-GCM record envelope into the existing sync RPC binary field (12-byte nonce concatenated with ciphertext+tag, base64 transport), and reverses that representation on pull. It builds record AAD from the account UUID, entity type/id, server-assigned revision (expected revision + 1), operation, and epoch. Mutations use stable caller-provided mutation IDs and include encrypted base snapshots for revisions above zero; absent base snapshots are rejected to avoid silently creating incomplete conflict records.
 
 The adapter's `applyPageAndAck` decrypts the entire page, awaits a host-provided durable local-transaction callback, and only then acknowledges the cursor. The host callback must commit before resolving. Ciphertext-only page handling is fail-closed: a plaintext record, missing key epoch, malformed ciphertext, unsupported suite, or authentication failure prevents the callback and therefore prevents acknowledgement. This adapter is plumbing; the app's local task/project persistence has not yet been connected to it, and there is no automatic background sync enabled.
 

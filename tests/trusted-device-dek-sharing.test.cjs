@@ -2,9 +2,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
-const keys = fs.readFileSync(require.resolve('../assets/js/ravand-account-keys.js'), 'utf8');
-const sync = fs.readFileSync(require.resolve('../assets/js/ravand-sync-client.js'), 'utf8');
-const auth = fs.readFileSync(require.resolve('../assets/js/ravand-auth.js'), 'utf8');
+const keys = fs.readFileSync(require.resolve('../assets/js/security/account-key-envelopes.js'), 'utf8');
+const sync = fs.readFileSync(require.resolve('../assets/js/sync/client.js'), 'utf8');
+const auth = fs.readFileSync(require.resolve('../assets/js/auth/auth-client.js'), 'utf8');
 const edge = fs.readFileSync(require.resolve('../supabase/functions/sync/index.ts'), 'utf8');
 const migration = fs.readFileSync(require.resolve('../supabase/migrations/202612120004_trusted_device_agreement_key.sql'), 'utf8');
 

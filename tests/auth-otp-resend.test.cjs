@@ -1,5 +1,5 @@
 const fs=require('node:fs');const assert=require('node:assert/strict');
-const s=fs.readFileSync('assets/js/ravand-auth.js','utf8');
+const s=fs.readFileSync('assets/js/auth/auth-client.js','utf8');
 assert.match(s,/const e=email\(\)\|\|pendingEmail/);
 assert.match(s,/client\.auth\.resend\(\{type:'email_change',email:e\}\)/);
 assert.match(s,/pendingEmail=e/);

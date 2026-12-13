@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
-const auth = fs.readFileSync(require.resolve('../assets/js/ravand-auth.js'), 'utf8');
+const auth = fs.readFileSync(require.resolve('../assets/js/auth/auth-client.js'), 'utf8');
 
 test('account DEK initialization is explicit and not automatic', () => {
   assert.match(auth, /rv-account-dek-init/);
