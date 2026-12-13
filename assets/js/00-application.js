@@ -37,7 +37,7 @@ try{
  if(!S.pr||typeof S.pr!=="object"||Array.isArray(S.pr))S.pr={...seed.pr};
  const validViews=["home","today","projects","proj","imp","done","calendar","notes","profile","late","plan","note","tags","settings"];
  if(!validViews.includes(S.view))S.view="home";
- if(!Number.isFinite(Number(S.sb)))S.sb=innerWidth>760?1:0;
+ if(!Number.isFinite(Number(S.sb)))S.sb=innerWidth>760?1:0;\n if(innerWidth<=760)S.sb=0;
 }catch(stateError){S={...seed,projects:seed.projects.map(x=>({...x})),tasks:seed.tasks.map(x=>({...x})),nts:seed.nts.map(x=>({...x}))};}
 const dn0=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);if(S.d0!=null&&S.d0!==dn0)S.tasks.forEach(t=>{if(t.day!=null)t.day+=S.d0-dn0});S.d0=dn0;S.cd=0;S.day=0;S.cs=null;
 const save=()=>{if(window.__ravandStorageWriteBlocked)return;try{localStorage.setItem("rv1",JSON.stringify(S))}catch(e){}};
@@ -110,7 +110,7 @@ const AV=(i,s=40)=>`<svg viewBox="0 0 64 64" style="width:${s}px;height:${s}px;s
 const MN=["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
 const dk=s=>{const a=s.replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).split(" ");return +a[2]*10000+MN.indexOf(a[1])*100+ +a[0]};
 const HP=()=>S.projects.filter(p=>p.st!="done").sort((a,b)=>dk(a.due)-dk(b.due)).slice(0,4);
-function tform(id,def,pr,startTime,endTime,batchRanges,clearPlanSelection){const isBatch=Array.isArray(batchRanges)&&batchRanges.length>0;const t=id?S.tasks.find(x=>x.id==id):{t:"",p:S.projects[0].id,pr:pr||"mid",day:def,st:startTime||"",en:endTime||""};
+function tform(id,def,pr,startTime,endTime,batchRanges,clearPlanSelection){const isBatch=Array.isArray(batchRanges)&&batchRanges.length>0;const t=id?S.tasks.find(x=>x.id==id):{t:"",p:S.projects[0]?S.projects[0].id:"",pr:pr||"mid",day:def,st:startTime||"",en:endTime||""};
 const dopt=[...Array(38)].map((_,i)=>i-7).map(o=>`<option value="${o}" ${t.day===o?"selected":""}>${F(o,{weekday:"short",day:"numeric",month:"long"})}${o==0?" (امروز)":""}</option>`).join("")+`<option value="" ${t.day==null?"selected":""}>بدون تاریخ</option>`;
 modal(`<h2>${id?"ویرایش کار":"کار جدید"}<button id="x">${I("x")}</button></h2><input id="mt" value="${t.t.replace(/"/g,"&quot;")}" placeholder="عنوان کار..."><div class="f2"><label class="fl">${I("cal")}<select id="md_d">${dopt}</select></label><label class="fl">${I("flag")}<select id="md_p">${[["high","بالا"],["mid","متوسط"],["low","پایین"]].map(o=>`<option value="${o[0]}" ${t.pr==o[0]?"selected":""}>اولویت: ${o[1]}</option>`).join("")}</select></label><label class="fl" style="grid-column:span 2">${I("folder")}<select id="md_j">${S.projects.map(p=>`<option value="${p.id}" ${t.p==p.id?"selected":""}>${p.n}</option>`).join("")}</select></label><label class="fl">ساعت شروع<input id="md_st" type="time" value="${t.st||startTime||""}"></label><label class="fl">ساعت پایان<input id="md_en" type="text" inputmode="numeric" maxlength="5" placeholder="۲۴:۰۰ برای نیمه‌شب" value="${t.en||endTime||""}"></label></div><button class="btn big" id="ad">${I(id?"check":"plus")}${id?"ذخیره":"افزودن کار"}</button>`);
 const formatBatchTime=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
