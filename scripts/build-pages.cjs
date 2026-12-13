@@ -14,4 +14,21 @@ for(const match of shell.matchAll(/'([^']+)'/g)){const rel=match[1].split('?')[0
 for(const match of html.matchAll(/(?:src|href)="(\.\/assets\/[^"]+)"/g)){const rel=match[1].split('?')[0],local=path.resolve(site,rel.replace(/^\.\//,''));if(!fs.existsSync(local))throw new Error('Missing HTML asset in publishing artifact: '+rel)}
 for(const excluded of ['docs','tests','supabase','.github','package.json'])if(fs.existsSync(path.join(site,excluded)))throw new Error('Non-runtime repository content leaked into Pages bundle: '+excluded);
 if(version.channel!=='web')throw new Error('Publishing bundle version channel must be web');
+function verifyCssReferences(directory){
+ for(const entry of fs.readdirSync(directory,{withFileTypes:true})){
+  const file=path.join(directory,entry.name);
+  if(entry.isDirectory()){verifyCssReferences(file);continue}
+  if(!entry.isFile()||!entry.name.endsWith('.css'))continue;
+  const css=fs.readFileSync(file,'utf8');
+  const references=[...css.matchAll(/url\\(\\s*(['"]?)(.*?)\\1\\s*\\)/gi)].map(match=>match[2].trim()).filter(Boolean);
+  for(const reference of references){
+   if(/^(?:data:|https?:|blob:|\\/\\/|#)/i.test(reference)||reference.startsWith('var('))continue;
+   const clean=reference.split(/[?#]/,1)[0];if(!clean)continue;
+   const target=path.resolve(path.dirname(file),decodeURIComponent(clean));
+   if(!target.startsWith(site+path.sep)||!fs.existsSync(target))throw new Error('Missing local CSS asset '+reference+' referenced by '+path.relative(site,file));
+  }
+ }
+}
+verifyCssReferences(path.join(site,'assets'));
+
 console.log('Pages artifact ready: version '+version.name+' / '+version.version+'; runtime-only files copied; precache paths verified.');
