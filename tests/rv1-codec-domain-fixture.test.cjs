@@ -43,3 +43,11 @@ test('rv1 codec still rejects unsupported attachment metadata instead of silentl
  const codec=loadCodec(),identityMap={resolve:async()=> 'cloud-id'};
  await assert.rejects(codec.extract({projects:[],tasks:[{id:1,files:[{id:'file-1',name:'spec.pdf'}]}],nts:[]},'acct',identityMap),/rv1_task_attachments_not_supported/);
 });
+
+test('rv1 codec rejects malformed board column/card containers instead of partial export',async()=>{
+ const codec=loadCodec(),identityMap={resolve:async(account,type,local)=>account+'-'+type+'-'+local};
+ const base={projects:[{id:'p1',n:'P'}],tasks:[],nts:[]};
+ await assert.rejects(codec.extract({...base,kb:{p1:{not:'array'}}},'acct',identityMap),/rv1_board_columns_invalid/);
+ await assert.rejects(codec.extract({...base,kb:{p1:[{id:'c1',t:{not:'array'}}]}},'acct',identityMap),/rv1_board_cards_invalid/);
+ await assert.rejects(codec.extract({...base,kb:{p1:[{id:'c1',t:[{t:'missing id'}]}]}},'acct',identityMap),/rv1_board_card_invalid/);
+});
