@@ -9,6 +9,7 @@
  const uuid=()=>crypto.randomUUID();
  const validUuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
  const enc=new TextEncoder();
+ function pack(envelope){const nonce=root.RavandE2EEv1.base64.decode(envelope.nonceBase64),cipher=root.RavandE2EEv1.base64.decode(envelope.ciphertextBase64);assert(nonce.length===12&&cipher.length>=16,'invalid_cipher_parts');const bytes=new Uint8Array(nonce.length+cipher.length);bytes.set(nonce);bytes.set(cipher,nonce.length);return b64(bytes);}
  const b64=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes)));
  function openDb(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,VERSION);r.onupgradeneeded=()=>{const d=r.result;for(const s of ['deks','local-wraps'])if(!d.objectStoreNames.contains(s))d.createObjectStore(s);if(!d.objectStoreNames.contains(STORE)){const os=d.createObjectStore(STORE,{keyPath:'outboxId'});os.createIndex('byAccount','accountId',{unique:false});os.createIndex('byAccountStatus','accountStatus',{unique:false});}if(!d.objectStoreNames.contains('cloud-identities')){const ids=d.createObjectStore('cloud-identities',{keyPath:'localKey'});ids.createIndex('byCloudId','cloudId',{unique:true});ids.createIndex('byAccountType','accountTypeKey',{unique:false});}};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('outbox_db_upgrade_blocked'));});}
  function txDone(tx){return new Promise((res,rej)=>{tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||Error('transaction_aborted'));});}
@@ -23,9 +24,9 @@
   assert(revision===0?baseValue===null:baseValue!==null,'base_snapshot_required_for_revision');
   const metadata={accountId,entityType,entityId,revision:revision+1,operation,keyEpoch:epoch};
   const encrypted=await root.RavandE2EEv1.encryptRecord(dek,metadata,value);
-  const encryptedPayloadBase64=b64(enc.encode(JSON.stringify(encrypted)));
+  const encryptedPayloadBase64=pack(encrypted);
   const item={mutationId,entityType,entityId,operation,expectedRevision:revision,encryptionVersion:1,keyEpoch:epoch,encryptedPayloadBase64};
-  if(revision>0){const base=await root.RavandE2EEv1.encryptRecord(dek,{...metadata,revision,operation:'upsert'},baseValue);item.baseEncryptedPayloadBase64=b64(enc.encode(JSON.stringify(base)));item.baseEncryptionVersion=1;item.baseKeyEpoch=epoch;}
+  if(revision>0){const base=await root.RavandE2EEv1.encryptRecord(dek,{...metadata,revision,operation:'upsert'},baseValue);item.baseEncryptedPayloadBase64=pack(base);item.baseEncryptionVersion=1;item.baseKeyEpoch=epoch;}
   const row={outboxId:accountId+':'+mutationId,accountId,deviceId,mutationId,accountStatus:'pending',attempts:0,createdAt:Date.now(),nextAttemptAt:0,wire:item};
   const d=await openDb();const tx=d.transaction(STORE,'readwrite');tx.objectStore(STORE).add(row);await txDone(tx);d.close();return {mutationId,outboxId:row.outboxId};
  }
