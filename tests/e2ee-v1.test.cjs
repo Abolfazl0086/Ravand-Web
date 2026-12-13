@@ -9,7 +9,7 @@ const { TextEncoder, TextDecoder } = require('node:util');
 function loadE2EE() {
   const window = {};
   const context = { window, crypto: webcrypto, btoa, atob, TextEncoder, TextDecoder, Uint8Array, JSON, Error, Math };
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'ravand-e2ee-v1.js'), 'utf8'), context);
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'ravand-e2ee-v1.js'), 'utf8'), context);
   return window.RavandE2EEv1;
 }
 
