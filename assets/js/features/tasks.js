@@ -27,5 +27,11 @@
     const groups=new Map();items.forEach(t=>{const d=t.occDay??t.day;if(!groups.has(d))groups.set(d,[]);groups.get(d).push(t)});
     return '<div class="top"><label class="search">'+I('search')+'<input data-legacy-search="true" placeholder="جستجو در کارهای آینده..."></label><span class="sp"></span><button class="bell" data-notify>'+I('bell')+'</button></div>'+pageHead('cal','کارهای آینده','کارهای برنامه‌ریزی‌شده در روزهای پیش رو')+'<div class="toolbar"><button class="sel" data-go="today">بازگشت به امروز</button><span class="sp"></span><button class="btn" data-new>'+I('plus')+'کار جدید</button></div>'+(items.length?[...groups.entries()].map(([d,list])=>'<div class="sec"><div class="sh"><h2>'+esc(dateLabel(d))+'</h2><span class="sp"></span><span class="meta">'+fa(list.length)+' کار</span></div>'+listTasks(list)+'</div>').join(''):'<div class="empty">کار آینده‌ای ثبت نشده است.</div>');
   }
- root.RavandTasksFeature=Object.freeze({renderToday,renderAll,renderUpcoming});
+  function renderFiltered(ctx,kind){
+    const {S,I,fa,pageHead,listTasks}=ctx;
+    const c=taskCounts(),list=kind==='imp'?S.tasks.filter(t=>t.pr==='high'&&!t.done):kind==='done'?S.tasks.filter(t=>t.done):S.tasks.filter(t=>!t.done&&(!t.rep||t.rep==='none')&&t.day!=null&&t.day<0);
+    const title=kind==='imp'?'کارهای مهم':kind==='done'?'تکمیل‌شده':'عقب‌افتاده';
+    return '<div class="top"><label class="search">'+I('search')+'<input data-legacy-search="true" placeholder="جستجو..."></label><span class="sp"></span><button class="bell" data-notify>'+I('bell')+'</button></div>'+pageHead(kind==='imp'?'star':kind==='done'?'ok':'flag',title,'کارهای مرتبط با وضعیت انتخاب‌شده')+'<div class="sec"><div class="sh"><h2>'+fa(list.length)+' کار</h2><span class="sp"></span>'+(kind==='imp'?'<button class="btn" data-new>'+I('plus')+'کار جدید</button>':'')+'</div>'+listTasks(list)+'</div>';
+  }
+ root.RavandTasksFeature=Object.freeze({renderToday,renderAll,renderUpcoming,renderFiltered});
 })(window);
