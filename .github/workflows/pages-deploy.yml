@@ -27,12 +27,36 @@ jobs:
           node-version: 20
       - name: Build runtime-only Pages artifact
         run: npm run build:pages
+      - name: Check Pages configuration
+        id: pages-check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          if ! site=$(gh api "repos/${GITHUB_REPOSITORY}/pages" 2>/dev/null); then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::GitHub Pages is not enabled. Set Settings → Pages → Source to GitHub Actions; deployment will be skipped safely."
+            exit 0
+          fi
+          build_type=$(printf '%s' "$site" | jq -r '.build_type // "legacy"')
+          if [ "$build_type" = "workflow" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Pages is enabled with a legacy branch source. Switch Settings → Pages → Source to GitHub Actions."
+          fi
       - name: Configure GitHub Pages
+        if: steps.pages-check.outputs.enabled == 'true'
         uses: actions/configure-pages@v6
       - name: Upload Pages artifact
+        if: steps.pages-check.outputs.enabled == 'true'
         uses: actions/upload-pages-artifact@v4
         with:
           path: _site
       - name: Deploy
+        if: steps.pages-check.outputs.enabled == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Pages deployment is waiting for one-time repository setup
+        if: steps.pages-check.outputs.enabled != 'true'
+        run: echo "Runtime artifact validated; Pages deployment skipped until GitHub Actions publishing source is enabled."

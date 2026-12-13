@@ -29,7 +29,7 @@ npm run verify
 npm run build:pages
 ```
 
-The Pages workflow publishes only the runtime shell (HTML, manifest, Service Worker, version file and assets), not docs, tests or Supabase source. On first deployment, set **Repository Settings → Pages → Build and deployment → Source = GitHub Actions** if Pages has not been enabled yet. The initial workflow run reached Configure Pages but GitHub returned 404 because this repository has no Pages site configured yet. The deployment workflow uses the repository's built-in token and intentionally does not try to enable Pages with an admin/PAT secret. After selecting GitHub Actions in Settings → Pages, a subsequent push to main will deploy automatically.
+The Pages workflow publishes only the runtime shell (HTML, manifest, Service Worker, version file and assets), not docs, tests or Supabase source. On first deployment, set **Repository Settings → Pages → Build and deployment → Source = GitHub Actions** if Pages has not been enabled yet. The first attempt confirmed Pages is not enabled (GitHub returned 404). The deployment workflow now detects this and safely skips deployment with a warning rather than failing every push. The workflow uses the built-in token and intentionally does not attempt to enable Pages with an admin/PAT secret. After selecting GitHub Actions in Settings → Pages, a subsequent push to main will deploy automatically.
 
 ## Current UI foundation
 
