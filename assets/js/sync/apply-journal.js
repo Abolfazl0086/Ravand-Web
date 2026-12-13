@@ -17,8 +17,12 @@
  async function prepare({accountId,entityType,entityId,localId,remoteRevision,operation,ciphertext,cursor=null,applyId=crypto.randomUUID()}){
   assert(uuid(accountId)&&uuid(applyId),'invalid_apply_identity');entityType=entity(entityType);entityId=cloud(entityId);remoteRevision=revision(remoteRevision);assert(['upsert','delete','restore'].includes(operation),'invalid_apply_operation');assert(typeof ciphertext==='string'&&ciphertext.length>0&&ciphertext.length<=2000000,'encrypted_record_required');
   const d=await openDb(),tx=d.transaction([JOURNAL,REVISIONS],'readwrite'),j=tx.objectStore(JOURNAL),rs=tx.objectStore(REVISIONS),rk=revKey(accountId,entityType,entityId),existing=await read(j.get(applyId)),state=await read(rs.get(rk));
-  if(existing){assert(existing.accountId===accountId&&existing.entityId===entityId&&existing.remoteRevision===remoteRevision,'apply_id_reuse_conflict');await done(tx);d.close();return existing;}
-  const current=state?.revision||0;assert(remoteRevision===current+1,'remote_revision_gap_or_duplicate');
+  if(existing){assert(existing.accountId===accountId&&existing.entityType===entityType&&existing.entityId===entityId&&existing.remoteRevision===remoteRevision&&existing.operation===operation&&existing.ciphertext===ciphertext,'apply_id_reuse_conflict');await done(tx);d.close();return existing;}
+  const current=state?.revision||0;
+  // Replayed page after successful finalize (e.g. lost cursor ACK): don't reapply.
+  // Older revisions are also superseded by the durable per-entity high-water mark.
+  if(remoteRevision<=current){await done(tx);d.close();return {applyId,accountId,entityType,entityId,remoteRevision,operation,status:'already-finalized',revisionKey:rk};}
+  assert(remoteRevision===current+1,'remote_revision_gap');
   const row={applyId,accountId,entityType,entityId,localId:localId??null,revisionKey:rk,remoteRevision,operation,ciphertext,cursor:cursor==null?null:String(cursor),status:'prepared',accountStatusKey:accountId+':prepared',entityKey:rk,createdAt:Date.now(),updatedAt:Date.now()};
   j.add(row);await done(tx);d.close();return row;
  }
