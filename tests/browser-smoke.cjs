@@ -54,6 +54,20 @@ const server=http.createServer((req,res)=>{
    return {status:row.status,finalized,revision,remaining:after.some(x=>x.applyId===input.applyId)};
   },appliedInput);
   assert.deepEqual(appliedRecovery,{status:'local-applied',finalized:1,revision:1,remaining:false},'local-applied recovery must finalize after reload without reapplying local state');
+  // Independent entities may be journaled concurrently; account scoping and stable ordering must hold.
+  const batchInputs=[
+   {accountId:'11111111-1111-4111-8111-111111111111',entityType:'task',entityId:'77777777-7777-4777-8777-777777777777',localId:'smoke-batch-a',remoteRevision:1,operation:'upsert',ciphertext:'batch-cipher-a',applyId:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'},
+   {accountId:'11111111-1111-4111-8111-111111111111',entityType:'task',entityId:'88888888-8888-4888-8888-888888888888',localId:'smoke-batch-b',remoteRevision:1,operation:'upsert',ciphertext:'batch-cipher-b',applyId:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'},
+   {accountId:'99999999-9999-4999-8999-999999999999',entityType:'task',entityId:'aaaaaaaa-1111-4111-8111-111111111111',localId:'smoke-other-account',remoteRevision:1,operation:'upsert',ciphertext:'other-account-cipher',applyId:'cccccccc-cccc-4ccc-8ccc-cccccccccccc'}
+  ];
+  const batchResult=await page.evaluate(async inputs=>{
+   const J=window.RavandSyncApplyJournal;for(const input of inputs)await J.prepare(input);
+   const scoped=await J.recoverable(inputs[0].accountId),limited=await J.recoverable(inputs[0].accountId,1),foreign=await J.recoverable(inputs[2].accountId);
+   const ids=scoped.map(x=>x.applyId),expected=scoped.slice().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)||String(a.entityKey||'').localeCompare(String(b.entityKey||''))||(a.remoteRevision||0)-(b.remoteRevision||0)).map(x=>x.applyId);
+   for(const input of inputs){await J.markLocalApplied(input.applyId);await J.finalize(input.applyId)}
+   return {count:scoped.length,ids,expected,limit:limited.length,foreign:foreign.map(x=>x.applyId),clean:(await J.recoverable(inputs[0].accountId)).length};
+  },batchInputs);
+  assert.deepEqual(batchResult,{count:2,ids:batchResult.expected,expected:batchResult.expected,limit:1,foreign:['cccccccc-cccc-4ccc-8ccc-cccccccccccc'],clean:0},'journal recovery must scope by account, enforce limits and return deterministic ordering');
   assert.equal(await page.locator('#gs').count(),1,'search input ID must be unique');
   assert.equal(await page.locator('#side .sidebar-group').count(),4,'sidebar groups should be rendered');
   assert.equal(await page.locator('#side .sidebar-create').count(),1,'create task action should be visible');assert.equal(await page.locator('.home-create').count(),1,'dashboard should expose a clear first-task action');assert.ok(await page.locator('.empty-mini').count()>=2,'first-run project and notes areas should explain how to start');await page.locator('#side [data-go="projects"]').click();await page.waitForSelector('#main .grid');assert.ok((await page.locator('#main').innerText()).includes('پروژه‌ای ثبت نشده'),'projects feature should render a clear empty state');await page.locator('#side [data-go="home"]').click();
