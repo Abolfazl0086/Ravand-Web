@@ -57,7 +57,7 @@ const server=http.createServer((req,res)=>{
   await page.locator('#rv-auth-close').click();
   await page.setViewportSize({width:390,height:844});
   await page.reload({waitUntil:'domcontentloaded'});
-  await page.waitForSelector('#side .sidebar-group');
+  await page.waitForFunction(()=>window.RavandApp&&document.querySelector('#side .sidebar-group'));
   await page.waitForFunction(()=>window.RavandApp&&document.querySelector('#side').classList.contains('cl'));
   assert.equal(await page.locator('#nav-backdrop').evaluate(el=>el.hidden),true,'mobile drawer should start closed');
   await page.locator('#hb').click();
