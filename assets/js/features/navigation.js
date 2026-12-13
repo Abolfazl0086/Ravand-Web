@@ -12,10 +12,13 @@
   if(context)context.textContent=labels[view]||'فضای کار';
   document.title=(labels[view]||'فضای کار')+' · Ravand';
  }
- if(backdrop)backdrop.addEventListener('click',()=>{app.setSidebar(false);if(trigger)trigger.focus()});\n if(trigger)trigger.addEventListener('click',()=>window.requestAnimationFrame(()=>{if(mobile()&&side&&side.classList.contains('open')){const first=side.querySelector('[data-go]');if(first)first.focus()}else trigger.focus()}));
+ if(backdrop)backdrop.addEventListener('click',()=>{app.setSidebar(false);if(trigger)trigger.focus()});
+ if(trigger)trigger.addEventListener('click',()=>window.requestAnimationFrame(()=>{if(mobile()&&side&&side.classList.contains('open')){const first=side.querySelector('[data-go]');if(first)first.focus()}else trigger.focus()}));
  document.addEventListener('click',event=>{
-  if(mobile()&&side&&side.classList.contains('open')&&event.target.closest('#side [data-go],#side [data-new]'))app.setSidebar(false);
- });
+  const navItem=event.target.closest('#side [data-go]'),createItem=event.target.closest('#side [data-new]');
+  if(mobile()&&navItem)window.requestAnimationFrame(()=>trigger&&trigger.focus());
+  if(mobile()&&createItem)window.requestAnimationFrame(()=>{const title=document.querySelector('#md #mt');if(title)title.focus()});
+ },true);
  window.addEventListener('resize',()=>{if(!mobile()&&backdrop)backdrop.hidden=true;sync()},{passive:true});
  document.addEventListener('keydown',event=>{
   if(event.defaultPrevented||event.isComposing)return;
