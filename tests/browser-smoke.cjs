@@ -27,7 +27,7 @@ const server=http.createServer((req,res)=>{
   await page.route('https://fonts.gstatic.com/**',route=>route.abort());
   await page.goto(base,{waitUntil:'domcontentloaded'});
   await page.waitForSelector('#side .sidebar-group');
-  await page.waitForFunction(()=>window.RavandApp&&window.RavandSearch&&window.RavandDashboard&&window.RavandProjectsFeature&&window.RavandCloudIdentityMap&&window.RavandEncryptedOutbox&&window.RavandRv1Codec&&window.RavandSyncApplyJournal);
+  await page.waitForFunction(()=>window.RavandApp&&window.RavandSearch&&window.RavandDashboard&&window.RavandProjectsFeature&&window.RavandTasksFeature&&window.RavandCloudIdentityMap&&window.RavandEncryptedOutbox&&window.RavandRv1Codec&&window.RavandSyncApplyJournal);
   assert.equal(await page.locator('#gs').count(),1,'search input ID must be unique');
   assert.equal(await page.locator('#side .sidebar-group').count(),4,'sidebar groups should be rendered');
   assert.equal(await page.locator('#side .sidebar-create').count(),1,'create task action should be visible');assert.equal(await page.locator('.home-create').count(),1,'dashboard should expose a clear first-task action');assert.ok(await page.locator('.empty-mini').count()>=2,'first-run project and notes areas should explain how to start');await page.locator('#side [data-go="projects"]').click();await page.waitForSelector('#main .grid');assert.ok((await page.locator('#main').innerText()).includes('پروژه‌ای ثبت نشده'),'projects feature should render a clear empty state');await page.locator('#side [data-go="home"]').click();
@@ -51,7 +51,7 @@ const server=http.createServer((req,res)=>{
   await page.locator('.ravand-search-results [data-search-index="0"]').click();
   await page.waitForSelector('#md #mt');
   assert.equal(await page.locator('#mt').inputValue(),'Browser smoke task','search result should open the matching task editor');
-  await page.locator('#md #x').click();
+  await page.locator('#md #x').click();await page.locator('#side [data-go="all"]').click();await page.waitForSelector('#main .toolbar .seg');assert.ok((await page.locator('#main').innerText()).includes('Browser smoke task'),'all-tasks feature should show the created task');await page.locator('#side [data-go="upcoming"]').click();await page.waitForSelector('#main .empty');assert.ok((await page.locator('#main').innerText()).includes('کار آینده‌ای ثبت نشده'),'upcoming feature should render its empty state');await page.locator('#side [data-go="today"]').click();
   await page.locator('.global-profile').click();
   await page.waitForSelector('#rv-auth-overlay.open');
   await page.locator('#rv-auth-close').click();
