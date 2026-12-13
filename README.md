@@ -22,7 +22,7 @@ Standalone browser/PWA client. This repository exclusively owns the web applicat
 - `scripts/build-pages.cjs`: verifies and packages only public web runtime assets.
 
 ## Development
-Static app; no bundler. Serve root over HTTP(S), not `file://`. Node 20+:
+Static app; no bundler. Serve root over HTTP(S), not `file://`. Node 24+:
 
 ```sh
 npm run verify
