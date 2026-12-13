@@ -16,7 +16,7 @@ const server=http.createServer((req,res)=>{
   browser=await chromium.launch({headless:true,args:['--no-sandbox']});
   const context=await browser.newContext({viewport:{width:1365,height:900},serviceWorkers:'block'});
   const page=await context.newPage(),errors=[];
-  page.on('pageerror',error=>errors.push(error.message));
+  page.on('pageerror',error=>{errors.push(error.message);console.error('Uncaught page error:',error.message)});
   await page.route('https://cdn.jsdelivr.net/**',route=>{
    if(route.request().url().includes('@supabase/supabase-js')){
     return route.fulfill({status:200,contentType:'application/javascript',body:"window.supabase={createClient:function(){return {auth:{getSession:async function(){return {data:{session:null}}},onAuthStateChange:function(){return {data:{subscription:{unsubscribe:function(){}}}}}},rpc:async function(){return {data:null,error:null}}}}}"});
