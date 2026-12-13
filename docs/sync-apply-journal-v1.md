@@ -5,6 +5,6 @@
 - Apply sequence: decrypt/validate outside the journal; `prepare` (requires exactly prior revision + 1); idempotently apply the domain operation locally; `markLocalApplied`; `finalize` (atomically records the revision and removes journal row).
 - If a crash occurs after local mutation but before mark/finalize, caller must replay the same operation idempotently. This is necessary because rv1 localStorage and IndexedDB cannot share an atomic transaction.
 - If a crash occurs after markLocalApplied, recover by finalizing without reapplying local state.
-- Revision gaps/duplicates are rejected, not silently skipped. Conflicts require explicit policy; no auto-overwrite.
+- Revision gaps are rejected, not silently skipped. A replay whose revision is at or below the durable per-entity high-water mark returns `status: already-finalized` without creating a journal row; this supports page replay after a lost cursor ACK and avoids reapplying local state. The caller must recognize this sentinel and skip domain mutation while allowing the page ACK after all records are safely handled. This is a high-water-mark dedupe, not proof that an old ciphertext exactly matches historical bytes. Conflicts require explicit policy; no auto-overwrite.
 - This is a persistence primitive only. No inbound transport, local rv1 mutation, automatic sync, or feature activation is wired by this PR.
 - All fixed-version shared IndexedDB openers are updated to schema 5; versionless E2EE/account-key/device stores remain compatible.
