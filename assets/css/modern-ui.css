@@ -99,7 +99,7 @@ main>.ban p{color:var(--mu)}
 .nav-backdrop[hidden]{display:none!important}
 @media(min-width:761px){
  aside#side{top:64px!important;bottom:0!important;height:calc(100vh - 64px)!important;z-index:90}
- aside#side.cl{transform:translateX(0)!important;min-width:76px!important;max-width:76px!important}
+ aside#side.cl{width:76px!important;box-sizing:border-box;transform:translateX(0)!important;min-width:76px!important;max-width:76px!important}
  body:not(.scl) main{padding-inline-start:calc(274px + 24px)!important}
  body.scl main{padding-inline-start:calc(76px + 24px)!important}
  aside.cl .nav{position:relative}

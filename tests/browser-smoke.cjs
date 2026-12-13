@@ -33,7 +33,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('#side .sidebar-create').count(),1,'create task action should be visible');
   await page.locator('#hb').click();
   await page.waitForFunction(()=>document.querySelector('#side').classList.contains('cl'));
-  assert.ok(Math.abs(await page.locator('#side').evaluate(el=>el.getBoundingClientRect().width)-76)<2,'desktop collapsed rail should remain visible');
+  const railMetrics=await page.locator('#side').evaluate(el=>({rect:el.getBoundingClientRect().width,width:getComputedStyle(el).width,min:getComputedStyle(el).minWidth,max:getComputedStyle(el).maxWidth,transform:getComputedStyle(el).transform,display:getComputedStyle(el).display}));console.log('desktop rail metrics',JSON.stringify(railMetrics));assert.ok(Math.abs(railMetrics.rect-76)<2,'desktop collapsed rail should remain visible: '+JSON.stringify(railMetrics));
   await page.locator('#hb').click();
   await page.waitForFunction(()=>document.querySelector('#side').classList.contains('open'));
   await page.locator('#side [data-go="today"]').click();
