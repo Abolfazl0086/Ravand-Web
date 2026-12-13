@@ -1,0 +1,78 @@
+const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const root=path.resolve(__dirname,'..');
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png'};
+const server=http.createServer((req,res)=>{
+ let pathname;try{pathname=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname)}catch{res.writeHead(400);return res.end('bad url')}
+ let file=path.resolve(root,'.'+pathname);if(pathname==='/')file=path.join(root,'index.html');
+ if(file!==root&&!file.startsWith(root+path.sep)){res.writeHead(403);return res.end('forbidden')}
+ fs.stat(file,(err,stat)=>{if(err||!stat.isFile()){res.writeHead(404);return res.end('not found')}res.writeHead(200,{'content-type':mime[path.extname(file)]||'application/octet-stream','cache-control':'no-store'});fs.createReadStream(file).pipe(res)});
+});
+(async()=>{
+ let browser;
+ try{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const address=server.address(),base='http://127.0.0.1:'+address.port+'/';
+  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+  const context=await browser.newContext({viewport:{width:1365,height:900},serviceWorkers:'block'});
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.route('https://cdn.jsdelivr.net/**',route=>{
+   if(route.request().url().includes('@supabase/supabase-js')){
+    return route.fulfill({status:200,contentType:'application/javascript',body:"window.supabase={createClient:function(){return {auth:{getSession:async function(){return {data:{session:null}}},onAuthStateChange:function(){return {data:{subscription:{unsubscribe:function(){}}}}}},rpc:async function(){return {data:null,error:null}}}}}"});
+   }
+   return route.abort();
+  });
+  await page.route('https://fonts.googleapis.com/**',route=>route.abort());
+  await page.route('https://fonts.gstatic.com/**',route=>route.abort());
+  await page.goto(base,{waitUntil:'domcontentloaded'});
+  await page.waitForSelector('#side .sidebar-group');
+  await page.waitForFunction(()=>window.RavandApp&&window.RavandSearch);
+  assert.equal(await page.locator('#gs').count(),1,'search input ID must be unique');
+  assert.equal(await page.locator('#side .sidebar-group').count(),4,'sidebar groups should be rendered');
+  assert.equal(await page.locator('#side .sidebar-create').count(),1,'create task action should be visible');
+  await page.locator('#hb').click();
+  await page.waitForFunction(()=>document.querySelector('#side').classList.contains('cl'));
+  assert.ok(Math.abs(await page.locator('#side').evaluate(el=>el.getBoundingClientRect().width)-76)<2,'desktop collapsed rail should remain visible');
+  await page.locator('#hb').click();
+  await page.waitForFunction(()=>document.querySelector('#side').classList.contains('open'));
+  await page.locator('#side [data-go="today"]').click();
+  await page.waitForFunction(()=>document.querySelector('#side [data-go="today"]').classList.contains('on'));
+  await page.keyboard.press('n');
+  await page.waitForSelector('#md #mt');
+  await page.locator('#mt').fill('Browser smoke task');
+  await page.locator('#ad').click();
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('#main .row .tt')).some(el=>el.textContent.includes('Browser smoke task')));
+  const found=await page.evaluate(()=>window.RavandApp.search('browser smoke').map(x=>x.title));
+  assert.ok(found.includes('Browser smoke task'),'facade search should find a newly-created task');
+  await page.keyboard.press('Control+k');
+  await page.locator('#gs').fill('browser smoke');
+  await page.waitForSelector('.ravand-search-results [data-search-index]');
+  await page.locator('.ravand-search-results [data-search-index="0"]').click();
+  await page.waitForSelector('#md #mt');
+  assert.equal(await page.locator('#mt').inputValue(),'Browser smoke task','search result should open the matching task editor');
+  await page.locator('#md #x').click();
+  await page.locator('.global-profile').click();
+  await page.waitForSelector('#rv-auth-overlay.open');
+  await page.locator('#rv-auth-close').click();
+  await page.setViewportSize({width:390,height:844});
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForSelector('#side .sidebar-group');
+  await page.waitForFunction(()=>window.RavandApp&&document.querySelector('#side').classList.contains('cl'));
+  assert.equal(await page.locator('#nav-backdrop').evaluate(el=>el.hidden),true,'mobile drawer should start closed');
+  await page.locator('#hb').click();
+  await page.waitForFunction(()=>document.querySelector('#side').classList.contains('open')&&!document.querySelector('#nav-backdrop').hidden);
+  await page.locator('#nav-backdrop').click();
+  await page.waitForFunction(()=>document.querySelector('#side').classList.contains('cl')&&document.querySelector('#nav-backdrop').hidden);
+  await page.keyboard.press('Control+k');
+  await page.waitForFunction(()=>document.querySelector('.global-search-wrap').classList.contains('open'));
+  await page.locator('#gs').fill('browser smoke');
+  await page.waitForSelector('.ravand-search-results [data-search-index]');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(()=>!document.querySelector('.global-search-wrap').classList.contains('open'));
+  assert.deepEqual(errors,[],'no uncaught browser runtime errors');
+  console.log('browser smoke passed: desktop rail, grouped navigation, create/edit/search, profile, mobile drawer and keyboard controls');
+  await context.close();
+ }catch(error){console.error(error);process.exitCode=1}
+ finally{if(browser)await browser.close();server.close()}
+})();
