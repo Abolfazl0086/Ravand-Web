@@ -32,9 +32,14 @@ test('rv1 codec rejects missing required core arrays instead of silently exporti
  await assert.rejects(codec.extract({projects:[]},'acct',{resolve:async()=> 'uuid'}),/rv1_core_arrays_missing/);
 });
 
-test('rv1 codec fails closed rather than silently dropping board records or attachment metadata',async()=>{
+test('rv1 codec preserves legacy Kanban columns and cards as linked category/task records',async()=>{
+ const codec=loadCodec(),identityMap={resolve:async(account,type,local)=>account+'-'+type+'-'+local};
+ const snapshot={projects:[{id:'projectA',n:'Legacy project'}],tasks:[],nts:[],kb:{projectA:[{id:'stage1',n:'طراحی',ic:'pal',c:'#f5b23c',t:[{id:7,t:'نمونه کارت',d:'۱۴۰۴/۰۹/۲۱',pr:'high',done:0}]}]}};
+ const records=await codec.extract(snapshot,'acct',identityMap),category=records.find(r=>r.entityType==='category'),task=records.find(r=>r.entityType==='task'),project=records.find(r=>r.entityType==='project');
+ assert.ok(category);assert.ok(task);assert.equal(task.payload.projectCloudId,project.entityId);assert.equal(task.payload.categoryCloudId,category.entityId);
+ assert.equal(task.payload.title,'نمونه کارت');assert.equal(task.payload.legacyDateLabel,'۱۴۰۴/۰۹/۲۱');assert.equal(task.payload.scheduledDate,null);assert.equal(task.payload.legacyBoardColumn,true);
+});
+test('rv1 codec still rejects unsupported attachment metadata instead of silently dropping it',async()=>{
  const codec=loadCodec(),identityMap={resolve:async()=> 'cloud-id'};
- const base={projects:[],tasks:[],nts:[]};
- await assert.rejects(codec.extract({...base,kb:{projectA:[{id:'board-1'}]}},'acct',identityMap),/rv1_board_schema_not_supported/);
- await assert.rejects(codec.extract({...base,tasks:[{id:1,files:[{id:'file-1',name:'spec.pdf'}]}]},'acct',identityMap),/rv1_task_attachments_not_supported/);
+ await assert.rejects(codec.extract({projects:[],tasks:[{id:1,files:[{id:'file-1',name:'spec.pdf'}]}],nts:[]},'acct',identityMap),/rv1_task_attachments_not_supported/);
 });
