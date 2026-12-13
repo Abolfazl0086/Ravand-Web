@@ -68,6 +68,20 @@ const server=http.createServer((req,res)=>{
    return {count:scoped.length,ordered:ids.every((id,index)=>id===expected[index]),limit:limited.length,foreign:foreign.map(x=>x.applyId),clean:(await J.recoverable(inputs[0].accountId)).length};
   },batchInputs);
   assert.deepEqual(batchResult,{count:2,ordered:true,limit:1,foreign:['cccccccc-cccc-4ccc-8ccc-cccccccccccc'],clean:0},'journal recovery must scope by account, enforce limits and return deterministic ordering');
+  const protocolResult=await page.evaluate(async()=>{
+   const J=window.RavandSyncApplyJournal,base={accountId:'11111111-1111-4111-8111-111111111111',entityType:'task',entityId:'12121212-1212-4121-8121-121212121212',remoteRevision:1,operation:'upsert',ciphertext:'protocol-cipher',applyId:'13131313-1313-4131-8131-131313131313'};
+   async function errorOf(fn){try{await fn();return 'no-error'}catch(e){return e.message}}
+   const gap=await errorOf(()=>J.prepare({...base,remoteRevision:2,applyId:'14141414-1414-4141-8141-141414141414'}));
+   await J.prepare(base);
+   const conflict=await errorOf(()=>J.prepare({...base,ciphertext:'different-cipher',applyId:'15151515-1515-4151-8151-151515151515'}));
+   const premature=await errorOf(()=>J.finalize(base.applyId));
+   await J.markLocalApplied(base.applyId);await J.finalize(base.applyId);
+   const next={...base,remoteRevision:2,ciphertext:'protocol-cipher-2',applyId:'16161616-1616-4161-8161-161616161616'};
+   await J.prepare(next);await J.markLocalApplied(next.applyId);await J.finalize(next.applyId);
+   return {gap,conflict,premature,revision:await J.getRevision(base.accountId,base.entityType,base.entityId)};
+  });
+  assert.deepEqual(protocolResult,{gap:'remote_revision_gap',conflict:'revision_already_pending_conflict',premature:'local_apply_not_confirmed',revision:2},'journal must reject gaps, conflicting same-revision payloads and premature finalize while accepting sequential revisions');
+
   assert.equal(await page.locator('#gs').count(),1,'search input ID must be unique');
   assert.equal(await page.locator('#side .sidebar-group').count(),4,'sidebar groups should be rendered');
   assert.equal(await page.locator('#side .sidebar-create').count(),1,'create task action should be visible');assert.equal(await page.locator('.home-create').count(),1,'dashboard should expose a clear first-task action');assert.ok(await page.locator('.empty-mini').count()>=2,'first-run project and notes areas should explain how to start');await page.locator('#side [data-go="projects"]').click();await page.waitForSelector('#main .grid');assert.ok((await page.locator('#main').innerText()).includes('پروژه‌ای ثبت نشده'),'projects feature should render a clear empty state');await page.locator('#side [data-go="home"]').click();
