@@ -34,16 +34,18 @@
   // Keep the original Jalali date label verbatim; do not misparse it as Gregorian.
   const boards=snapshot.kb&&typeof snapshot.kb==='object'&&!Array.isArray(snapshot.kb)?snapshot.kb:{};
   for(const [localProjectId,columns] of Object.entries(boards)){
-   if(!Array.isArray(columns)||columns.length===0)continue;
+   assert(Array.isArray(columns),'rv1_board_columns_invalid');
+   if(columns.length===0)continue;
    const pc=projectCloud.get(String(localProjectId));assert(pc,'rv1_board_project_missing');
    for(const column of columns){
-    if(!column||typeof column!=='object'||!id(column.id))continue;
+    assert(column&&typeof column==='object'&&!Array.isArray(column)&&id(column.id),'rv1_board_column_invalid');
+    assert(column.t===undefined||Array.isArray(column.t),'rv1_board_cards_invalid');
     const localCategory='legacy-board-column:'+String(localProjectId)+':'+String(column.id);
     const cloudCategory=await identityMap.resolve(accountId,'category',localCategory);
     categoryCloud.set(String(localProjectId)+'::legacy-board::'+String(column.id),cloudCategory);
     records.push({entityType:'category',entityId:cloudCategory,operation:'upsert',payload:{schemaVersion:1,kind:'category',projectCloudId:pc,name:text(column.n||column.name,300),description:'Legacy Kanban column',color:text(column.c,32),legacyBoardColumn:true,icon:text(column.ic,64)}});
-    for(const card of Array.isArray(column.t)?column.t:[]){
-     if(!card||typeof card!=='object'||!id(card.id))continue;
+    for(const card of column.t||[]){
+     assert(card&&typeof card==='object'&&!Array.isArray(card)&&id(card.id),'rv1_board_card_invalid');
      const cloudTask=await identityMap.resolve(accountId,'task','legacy-board-task:'+String(localProjectId)+':'+String(column.id)+':'+String(card.id));
      records.push({entityType:'task',entityId:cloudTask,operation:'upsert',payload:{schemaVersion:1,kind:'task',title:text(card.t||card.title,1000),projectCloudId:pc,categoryCloudId:cloudCategory,priority:text(card.pr,24),scheduledDate:null,completed:!!card.done,repeat:'none',notes:text(card.n||card.notes,4000),legacyBoardColumn:true,legacyDateLabel:text(card.d,40)}});
     }
