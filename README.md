@@ -26,8 +26,12 @@ Static app; no bundler. Serve root over HTTP(S), not `file://`. Node 20+:
 npm run verify
 ```
 
+## Current UI foundation
+
+The web shell now has grouped Persian RTL navigation, an icon-only desktop rail, a dismissible mobile drawer/backdrop, one global search controller, contextual page labeling, and keyboard shortcuts (Ctrl/Cmd+K or slash for search; N for a new task). Feature modules should use the stable window.RavandApp facade rather than reading legacy state/storage directly.
+
 ## Next refactor stage
-This migration externalizes the large inline CSS/JS and organizes dependencies without changing execution order. The existing UI integration is still compatibility-oriented; next, extract feature modules (tasks, projects, planner, profile/settings) behind explicit state/event contracts and add browser E2E coverage. Do not perform a flag-day rewrite that risks local task/project data.
+Continue extracting task, project, planner, notes and profile/settings domain modules behind explicit state/event contracts. The current Chromium smoke suite covers the shell, task create/edit/search, profile dialog, desktop rail and mobile drawer; expand it next to cover auth-state transitions, storage migrations, sync conflict handling and offline/OTA behavior. Keep the compatibility renderer until each feature is proven against existing user data; avoid a flag-day rewrite.
 
 ## Storage compatibility
 GitHub Pages origin remains `github.io`; browser origin-scoped storage can be shared across project paths, while Service Worker scopes are path-specific. Never clear user storage as part of deployment.
