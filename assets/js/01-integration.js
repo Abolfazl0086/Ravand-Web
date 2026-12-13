@@ -538,8 +538,8 @@
     const current=Number(document.querySelector('meta[name="ravand-version"]')?.content||0);
     try{
       const candidates=[
-        'https://abolfazl0086.github.io/Ravand/index.html?manual='+Date.now(),
-        'https://raw.githubusercontent.com/Abolfazl0086/Ravand/main/index.html?manual='+Date.now()
+        'https://abolfazl0086.github.io/Ravand-Web/index.html?manual='+Date.now(),
+        'https://raw.githubusercontent.com/Abolfazl0086/Ravand-Web/main/index.html?manual='+Date.now()
       ];
       let best=null,failures=[];
       for(const url of candidates){
