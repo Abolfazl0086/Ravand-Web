@@ -52,7 +52,7 @@ const TITLES={plan:"برنامه‌ریزی",imp:"مهم",done:"تکمیل شد�
 function side(){
  const groups=[
   {label:"نمای کلی",items:NAV.filter(n=>n&&["home","today","plan","calendar"].includes(n[0]))},
-  {label:"کارها",items:NAV.filter(n=>n&&["imp","late","done"].includes(n[0]))},
+  {label:"کارها",items:[["all","همه کارها","list"],["upcoming","کارهای آینده","cal"],...NAV.filter(n=>n&&["imp","late","done"].includes(n[0]))]},
   {label:"سازمان‌دهی",items:NAV.filter(n=>n&&["notes","projects","tags"].includes(n[0]))},
   {label:"حساب و ترجیحات",items:NAV.filter(n=>n&&n[0]==="settings")}
  ];

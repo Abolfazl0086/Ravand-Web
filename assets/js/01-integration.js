@@ -347,7 +347,7 @@
   window.allTasksPage=allTasksPage;
   window.today=todayPage;
   window.upcoming=upcomingPage;
-  window.side=sideBar;
+  window.side=side;
   window.projects=projectsPage;
   window.pdet=projectDetailPage;
   window.listPg=taskListPage;
