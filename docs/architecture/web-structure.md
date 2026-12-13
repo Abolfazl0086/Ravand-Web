@@ -33,6 +33,9 @@ The checked-in `supabase/` directory tracks the shared project's edge functions 
 - Keyboard commands: Ctrl/Cmd+K or slash opens search; N opens task creation only outside editable controls; Escape closes search/drawer.
 - APP_SHELL in sw.js must include every versioned local CSS/JS shell dependency, and cache name/release counter must be bumped together.
 
+## Release artifact
+The publishing script copies only root entry files and the assets tree into `_site`, validates every local Service Worker precache and HTML asset path, and rejects repository-only folders (docs/tests/Supabase source). The Actions Pages workflow deploys that runtime-only artifact. If Pages is not enabled yet, the owner must select GitHub Actions as the publishing source in repository Settings; automatic enablement requires a separately authorized PAT/GitHub App token and is intentionally not requested in code.
+
 ## Planned refactor
 1. Add automated syntax and regression checks.
 2. Extract UI into feature-oriented modules (tasks, projects, planner, profile/settings) and define explicit state/event contracts.

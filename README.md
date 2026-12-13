@@ -17,14 +17,19 @@ Standalone browser/PWA client. This repository exclusively owns the web applicat
 - `supabase/`: tracked shared backend functions and migrations (not a new Supabase project).
 - `docs/`: architecture/security and design reference.
 - `tests/`: Node regression tests.
-- `.github/workflows/web-ci.yml`: syntax and test checks.
+- `.github/workflows/web-ci.yml`: syntax, regression, browser and packaging checks.
+- `.github/workflows/pages-deploy.yml`: runtime-only artifact deployment to GitHub Pages.
+- `scripts/build-pages.cjs`: verifies and packages only public web runtime assets.
 
 ## Development
 Static app; no bundler. Serve root over HTTP(S), not `file://`. Node 20+:
 
 ```sh
 npm run verify
+npm run build:pages
 ```
+
+The Pages workflow publishes only the runtime shell (HTML, manifest, Service Worker, version file and assets), not docs, tests or Supabase source. On first deployment, set **Repository Settings → Pages → Build and deployment → Source = GitHub Actions** if Pages has not been enabled yet. The workflow then deploys automatically on pushes to main.
 
 ## Current UI foundation
 

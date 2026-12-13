@@ -18,6 +18,8 @@ jobs:
         run: npm run check
       - name: Run regression tests
         run: npm test
+      - name: Validate Pages artifact
+        run: npm run build:pages
       - name: Install Playwright
         run: npm install --no-save playwright@1.56.1
       - name: Install Chromium
