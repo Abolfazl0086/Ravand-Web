@@ -67,9 +67,9 @@ jobs:
           set -euo pipefail
           expected=$(node -p "JSON.parse(require('fs').readFileSync('_site/version.json','utf8')).version")
           for attempt in $(seq 1 18); do
-            if curl --fail --silent --show-error --location --retry 0 "${PAGE_URL%/}/version.json" -o /tmp/published-version.json && \\
-               [ "$(node -p "JSON.parse(require('fs').readFileSync('/tmp/published-version.json','utf8')).version")" = "$expected" ] && \\
-               curl --fail --silent --show-error --location --retry 0 "${PAGE_URL}" -o /tmp/published-index.html && \\
+            if curl --fail --silent --show-error --location --retry 0 "${PAGE_URL%/}/version.json" -o /tmp/published-version.json && \
+               [ "$(node -p "JSON.parse(require('fs').readFileSync('/tmp/published-version.json','utf8')).version")" = "$expected" ] && \
+               curl --fail --silent --show-error --location --retry 0 "${PAGE_URL}" -o /tmp/published-index.html && \
                grep -q '<html' /tmp/published-index.html; then
               echo "Published Pages is serving version $expected at $PAGE_URL"
               exit 0
