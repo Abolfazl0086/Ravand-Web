@@ -12,6 +12,8 @@
   assert(snapshot&&typeof snapshot==='object'&&!Array.isArray(snapshot),'invalid_rv1_snapshot');
   assert(identityMap&&typeof identityMap.resolve==='function','cloud_identity_map_unavailable');
   assert(Array.isArray(snapshot.projects)&&Array.isArray(snapshot.tasks),'rv1_core_arrays_missing');
+  assert(!snapshot.kb||typeof snapshot.kb!=='object'||Array.isArray(snapshot.kb)||Object.keys(snapshot.kb).length===0,'rv1_board_schema_not_supported');
+  assert(!snapshot.tasks.some(t=>t&&Array.isArray(t.files)&&t.files.length>0),'rv1_task_attachments_not_supported');
   const projects=snapshot.projects.filter(p=>p&&typeof p==='object'&&id(p.id));
   const tasks=snapshot.tasks.filter(t=>t&&typeof t==='object'&&id(t.id));
   const projectCloud=new Map(),categoryCloud=new Map(),records=[];
