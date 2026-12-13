@@ -1,7 +1,7 @@
 /* Ravand Service Worker — offline-first shell with network refresh */
 'use strict';
 const CACHE_NAME = 'ravand-web-shell-v1-75';
-const APP_SHELL = ['./','./index.html','./manifest.webmanifest','./version.json','./assets/css/app.css','./assets/icons/ravand-192.png','./assets/icons/ravand.svg','./assets/js/00-application.js','./assets/js/01-integration.js','./assets/js/02-pwa-install.js','./assets/js/03-locale.js','./assets/js/04-responsive-layout.js','./assets/js/ravand-auth.js','./assets/js/ravand-device.js','./assets/js/ravand-sync-client.js','./assets/js/ravand-e2ee-v1.js','./assets/js/ravand-account-keys.js','./assets/js/ravand-e2ee-sync.js','./assets/js/ravand-cloud-identity-map.js','./assets/js/ravand-core.js','./assets/js/ravand-encrypted-outbox.js','./assets/js/ravand-rv1-codec-v1.js','./assets/js/ravand-sync-apply-journal.js'];
+const APP_SHELL = ['./','./index.html','./manifest.webmanifest','./version.json','./assets/css/app.css','./assets/icons/ravand-192.png','./assets/icons/ravand.svg','./assets/js/00-application.js','./assets/js/01-integration.js','./assets/js/02-pwa-install.js','./assets/js/03-locale.js','./assets/js/04-responsive-layout.js','./assets/js/ravand-auth.js','./assets/js/ravand-device.js','./assets/js/ravand-sync-client.js','./assets/js/ravand-e2ee-v1.js','./assets/js/ravand-account-keys.js','./assets/js/ravand-e2ee-sync.js','./assets/js/ravand-cloud-identity-map.js','./assets/js/ravand-encrypted-outbox.js','./assets/js/ravand-rv1-codec-v1.js','./assets/js/ravand-sync-apply-journal.js'];
 const scopePath = new URL(self.registration.scope).pathname;
 function inScope(url){return url.origin===self.location.origin&&url.pathname.startsWith(scopePath)}
 self.addEventListener('install',event=>{
