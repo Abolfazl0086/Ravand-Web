@@ -27,10 +27,10 @@ const server=http.createServer((req,res)=>{
   await page.route('https://fonts.gstatic.com/**',route=>route.abort());
   await page.goto(base,{waitUntil:'domcontentloaded'});
   await page.waitForSelector('#side .sidebar-group');
-  await page.waitForFunction(()=>window.RavandApp&&window.RavandSearch&&window.RavandCloudIdentityMap&&window.RavandEncryptedOutbox&&window.RavandRv1Codec&&window.RavandSyncApplyJournal);
+  await page.waitForFunction(()=>window.RavandApp&&window.RavandSearch&&window.RavandDashboard&&window.RavandProjectsFeature&&window.RavandCloudIdentityMap&&window.RavandEncryptedOutbox&&window.RavandRv1Codec&&window.RavandSyncApplyJournal);
   assert.equal(await page.locator('#gs').count(),1,'search input ID must be unique');
   assert.equal(await page.locator('#side .sidebar-group').count(),4,'sidebar groups should be rendered');
-  assert.equal(await page.locator('#side .sidebar-create').count(),1,'create task action should be visible');assert.equal(await page.locator('.home-create').count(),1,'dashboard should expose a clear first-task action');assert.ok(await page.locator('.empty-mini').count()>=2,'first-run project and notes areas should explain how to start');
+  assert.equal(await page.locator('#side .sidebar-create').count(),1,'create task action should be visible');assert.equal(await page.locator('.home-create').count(),1,'dashboard should expose a clear first-task action');assert.ok(await page.locator('.empty-mini').count()>=2,'first-run project and notes areas should explain how to start');await page.locator('#side [data-go="projects"]').click();await page.waitForSelector('#main .grid');assert.ok((await page.locator('#main').innerText()).includes('پروژه‌ای ثبت نشده'),'projects feature should render a clear empty state');await page.locator('#side [data-go="home"]').click();
   await page.locator('#hb').click();
   await page.waitForFunction(()=>document.querySelector('#side').classList.contains('cl'));
   const railMetrics=await page.locator('#side').evaluate(el=>({rect:el.getBoundingClientRect().width,width:getComputedStyle(el).width,min:getComputedStyle(el).minWidth,max:getComputedStyle(el).maxWidth,transform:getComputedStyle(el).transform,display:getComputedStyle(el).display}));console.log('desktop rail metrics',JSON.stringify(railMetrics));assert.ok(Math.abs(railMetrics.rect-76)<2,'desktop collapsed rail should remain visible: '+JSON.stringify(railMetrics));
