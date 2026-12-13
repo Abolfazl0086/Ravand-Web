@@ -12,7 +12,7 @@
   if(context)context.textContent=labels[view]||'فضای کار';
   document.title=(labels[view]||'فضای کار')+' · Ravand';
  }
- if(backdrop)backdrop.addEventListener('click',()=>{app.setSidebar(false);if(trigger)trigger.focus()});
+ const planQuick=document.getElementById('sidebar-plan-quick');if(planQuick)planQuick.addEventListener('click',()=>{app.navigate('plan');if(mobile()){app.setSidebar(false);if(trigger)trigger.focus()}});\n if(backdrop)backdrop.addEventListener('click',()=>{app.setSidebar(false);if(trigger)trigger.focus()});
  if(trigger)trigger.addEventListener('click',()=>window.requestAnimationFrame(()=>{if(mobile()&&side&&side.classList.contains('open')){const first=side.querySelector('[data-go]');if(first)first.focus()}else trigger.focus()}));
  document.addEventListener('click',event=>{
   const navItem=event.target.closest('#side [data-go]'),createItem=event.target.closest('#side [data-new]');
