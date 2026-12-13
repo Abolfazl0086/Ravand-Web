@@ -249,37 +249,12 @@
     return '<div style="height:58px;flex:none"></div>'+NAV.map((n,i)=>n?'<button class="nav '+(S.view===n[0]||(n[0]==="projects"&&S.view==="proj")||(n[0]==="notes"&&S.view==="note")?"on":"")+'" data-go="'+n[0]+'">'+I(n[2])+n[1]+'</button>'+(i===0?'<button class="nav '+(S.view==="all"?"on":"")+'" data-go="all">'+I('list')+'فهرست کارها</button>':'')+(i===1?'<button class="nav '+(S.view==="upcoming"?"on":"")+'" data-go="upcoming">'+I('cal')+'کارهای آینده</button>':''):'<hr>').join('')+'<div class="tip">'+I('leaf')+'با برنامه‌ریزی بهتر،<br>به اهدافت نزدیکتر شو...</div><div class="rnd"><button id="th" title="تغییر تم">'+I('moon')+'</button><button data-go="plan" title="آمار">'+I('chart')+'</button></div>';
   }
   function projectsPage(){return window.RavandProjectsFeature.renderList({S,I,esc,pageHead,stat,projectTasks,projectDone,fa});}
-  function projectDetailPage(){
-    const p=project(S.pid);if(!p.id)return pageHead('folder','پروژه پیدا نشد','پروژه انتخاب‌شده در دسترس نیست');
-    p.categories=Array.isArray(p.categories)?p.categories:[];
-    const allProjectTasks=projectTasks(p.id),taskFilter=S.ptf||'all',tasks=allProjectTasks.filter(t=>taskFilter==='all'||(taskFilter==='open'&&!t.done)||(taskFilter==='done'&&t.done)).sort((a,b)=>Number(a.done)-Number(b.done)||(a.day??99999)-(b.day??99999)),done=allProjectTasks.filter(t=>t.done).length,progress=projectDone(p.id)?100:(allProjectTasks.length?Math.round(done/allProjectTasks.length*100):0),milestones=p.milestones||[];
-    const categories=[{id:'',n:'بدون دسته‌بندی',c:'#899692'},...p.categories];
-    const board=categories.map(cat=>{
-      const items=tasks.filter(t=>String(t.cat||'')===String(cat.id));
-      const count=items.length,finished=items.filter(t=>t.done).length;
-      return '<section class="col" style="--c:'+esc(cat.c||'#899692')+'"><div class="sh"><h2>'+I('folder','color:'+esc(cat.c||'#899692'))+esc(cat.n)+'</h2><span class="meta">'+fa(count)+' کار</span><span class="sp"></span>'+(cat.id?'<button class="link" data-cat-edit="'+esc(cat.id)+'">ویرایش</button><button class="link" data-cat-delete="'+esc(cat.id)+'">حذف</button>':'')+'<button class="link" data-cat-new="'+esc(cat.id||'__none')+'">'+I('plus')+'کار جدید</button></div><div class="meta" style="margin-bottom:8px">'+fa(finished)+' از '+fa(count)+' انجام‌شده</div>'+listTasks(items)+'</section>';
-    }).join('');
-    return '<div class="top"><button class="link" data-go="projects">بازگشت به پروژه‌ها</button><span class="sp"></span><button class="bell" data-notify>'+I('bell')+'</button></div>'+
-      '<div class="ban"><div class="bt"><span class="bico">'+I('folder')+'</span><div><h1>'+esc(p.n)+'</h1><p>'+esc(p.d||'')+'</p><span class="chip">'+esc(projectStatus(p))+'</span><p class="meta">'+(p.start?('شروع: '+esc(p.start)+' • '):'')+(p.due?('پایان: '+esc(p.due)):'')+'</p></div></div><div class="bt"><button class="btn" data-pedit="'+esc(p.id)+'">'+I('edit')+'ویرایش</button><button class="sel" data-star title="علاقه‌مندی">'+I('star','color:var(--or);fill:'+(p.star?'var(--or)':'none'))+'</button><button class="sel" data-parchive="'+esc(p.id)+'">'+(p.archived?'بازگردانی':'بایگانی')+'</button></div></div>'+
-      '<div class="stats">'+stat('#2de2b4','list',allProjectTasks.length,'کل کارها')+stat('#35d46b','ok',done,'انجام‌شده')+stat('#3b9bff','chart',progress+'٪','پیشرفت')+stat('#f5b23c','folder',p.categories.length,'دسته‌بندی‌ها')+'</div>'+
-      '<div class="toolbar"><h2>دسته‌بندی‌های پروژه</h2><span class="sp"></span><div class="seg"><button data-ptfilter="all" class="'+(taskFilter==='all'?'on':'')+'">همه</button><button data-ptfilter="open" class="'+(taskFilter==='open'?'on':'')+'">باز</button><button data-ptfilter="done" class="'+(taskFilter==='done'?'on':'')+'">انجام‌شده</button></div><button class="btn" data-cat-add>'+I('plus')+'دسته‌بندی جدید</button><button class="btn" data-new>'+I('plus')+'کار جدید</button></div>'+
-      '<div class="kb">'+board+'</div>';
-  }
+  function projectDetailPage(){return window.RavandProjectsFeature.renderDetail({S,project,projectStatus,projectTasks,projectDone,I,esc,fa,listTasks,stat,pageHead});}
   function taskListPage(kind){return window.RavandTasksFeature.renderFiltered({S,I,fa,pageHead,listTasks},kind);}
   function calendarPage(){return window.RavandPlannerFeature.renderCalendar({S,dateOf,jp,fa,tasksForDay,project,esc,setCalendarMonth:x=>CM=x,F,I,pageHead,listTasks});}
   function legacyPlanPage(){return window.RavandPlannerFeature.renderPlan({S,dateOf,F,fa,TM,mm,I,pageHead,tasksForDay,esc,project});}
-  function settingsPage(){
-    const android=document.body.dataset.appMode==='android';
-    return '<div class="top"><span class="sp"></span><button class="bell" data-notify>'+I('bell')+'</button></div>'+pageHead('gear','تنظیمات','مدیریت ظاهر، داده‌ها و به‌روزرسانی Ravand')+
-      '<div class="two"><section class="sec"><div class="sh"><h2>'+I('moon')+'حالت نمایش</h2></div><p>تم برنامه را بین روشن و تیره تغییر بده.</p><button class="btn" data-theme-toggle>تغییر به حالت '+(S.theme==='dark'?'روشن':'تیره')+'</button></section>'+
-      '<section class="sec"><div class="sh"><h2>'+I('download')+'پشتیبان‌گیری</h2></div><p>از کارها، پروژه‌ها، یادداشت‌ها و پیوست‌ها نسخه پشتیبان بساز.</p><button class="btn" id="backup">دریافت نسخه پشتیبان</button></section>'+
-      '<section class="sec"><div class="sh"><h2>'+I('upload')+'بازیابی اطلاعات</h2></div><p>اطلاعات را از فایل پشتیبان قبلی برگردان.</p><button class="btn" id="restoreBtn">انتخاب فایل پشتیبان</button><input id="restoreFile" type="file" accept="application/json,.json" hidden></section>'+
-      '<section class="sec"><div class="sh"><h2>'+I('refresh')+'بازنشانی کامل</h2></div><p>تمام کارها، پروژه‌ها و تنظیمات شخصی پاک می‌شوند. این کار برگشت‌پذیر نیست.</p><button class="sel" id="resetApp">بازنشانی کامل برنامه</button></section>'+
-      (android?'<section class="sec"><div class="sh"><h2>'+I('refresh')+'به‌روزرسانی اندروید</h2></div><p>نسخهٔ جدید را بررسی و در صورت وجود، بدون نصب APK اعمال کن.</p><button class="btn" id="manualUpdate">بررسی و بروزرسانی برنامه</button></section>':'<section class="sec"><div class="sh"><h2>'+I('monitor')+'نصب دسکتاپ</h2></div><p>Ravand را به‌صورت برنامهٔ وب روی دسکتاپ نصب کن.</p><button class="btn" id="pwaInstall">نصب Ravand روی دسکتاپ</button></section>')+
-      '<section class="sec"><div class="sh"><h2>درباره Ravand</h2></div><p>نسخه '+esc(document.querySelector('meta[name="ravand-version"]')?.content||'15')+' • داده‌ها روی همین دستگاه ذخیره می‌شوند.</p></section></div>'+
-      '<div class="ov" id="resetModal" hidden><div class="md"><h2>تأیید بازنشانی</h2><p>همهٔ داده‌های برنامه پاک خواهند شد. قبل از ادامه نسخهٔ پشتیبان بگیر.</p><div class="row"><button class="btn" id="resetConfirm">بله، بازنشانی کن</button><button class="sel" id="resetCancel">انصراف</button></div></div></div>';
-  }
-  function tagsPage(){return '<div class="top"><span class="sp"></span><button class="bell" data-notify>'+I('bell')+'</button></div>'+pageHead('tag','برچسب‌ها','این بخش برای مدیریت برچسب‌ها در نسخه‌های بعدی حفظ شده است.')+'<div class="sec empty">ساختار این بخش حفظ شده و در مرحلهٔ بعدی تکمیل می‌شود.</div>';}
+  function settingsPage(){return window.RavandSettingsFeature.renderSettings({S,I,pageHead,esc,android:document.body.dataset.appMode==='android',version:document.querySelector('meta[name="ravand-version"]')?.content||'15'});}
+  function tagsPage(){return window.RavandSettingsFeature.renderTags({I,pageHead});}
   function notifications(){
     const overdue=S.tasks.filter(t=>!t.done&&(!t.rep||t.rep==='none')&&t.day!=null&&t.day<0),today=tasksForDay(0).filter(t=>!t.done);
     modal('<h2>اعلان‌ها<button id="x">'+I('x')+'</button></h2><h3>عقب‌افتاده</h3>'+listTasks(overdue)+'<h3>امروز</h3>'+listTasks(today));q('#md').dataset.modalKind='notifications';
