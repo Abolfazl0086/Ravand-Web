@@ -19,6 +19,9 @@
   const d=await openDb(),tx=d.transaction([JOURNAL,REVISIONS],'readwrite'),j=tx.objectStore(JOURNAL),rs=tx.objectStore(REVISIONS),rk=revKey(accountId,entityType,entityId),existing=await read(j.get(applyId)),state=await read(rs.get(rk));
   if(existing){assert(existing.accountId===accountId&&existing.entityType===entityType&&existing.entityId===entityId&&existing.remoteRevision===remoteRevision&&existing.operation===operation&&existing.ciphertext===ciphertext,'apply_id_reuse_conflict');await done(tx);d.close();return existing;}
   const current=state?.revision||0;
+  const pending=await read(j.index('byEntity').getAll(rk));
+  const sameRevision=pending.find(x=>x.remoteRevision===remoteRevision);
+  if(sameRevision){assert(sameRevision.operation===operation&&sameRevision.ciphertext===ciphertext,'revision_already_pending_conflict');await done(tx);d.close();return sameRevision;}
   // Replayed page after successful finalize (e.g. lost cursor ACK): don't reapply.
   // Older revisions are also superseded by the durable per-entity high-water mark.
   if(remoteRevision<=current){await done(tx);d.close();return {applyId,accountId,entityType,entityId,remoteRevision,operation,status:'already-finalized',revisionKey:rk};}
