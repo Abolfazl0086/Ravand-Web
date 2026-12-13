@@ -58,6 +58,27 @@ jobs:
         if: steps.pages-check.outputs.enabled == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify published site and version metadata
+        if: steps.pages-check.outputs.enabled == 'true'
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected=$(node -p "JSON.parse(require('fs').readFileSync('_site/version.json','utf8')).version")
+          for attempt in $(seq 1 18); do
+            if curl --fail --silent --show-error --location --retry 0 "${PAGE_URL%/}/version.json" -o /tmp/published-version.json && \\
+               [ "$(node -p "JSON.parse(require('fs').readFileSync('/tmp/published-version.json','utf8')).version")" = "$expected" ] && \\
+               curl --fail --silent --show-error --location --retry 0 "${PAGE_URL}" -o /tmp/published-index.html && \\
+               grep -q '<html' /tmp/published-index.html; then
+              echo "Published Pages is serving version $expected at $PAGE_URL"
+              exit 0
+            fi
+            echo "Waiting for Pages propagation ($attempt/18)..."
+            sleep 5
+          done
+          echo "::error::Deployment action succeeded but public URL/version health check did not converge."
+          exit 1
       - name: Pages deployment is waiting for one-time repository setup
         if: steps.pages-check.outputs.enabled != 'true'
         run: echo "Runtime artifact validated; Pages deployment skipped until GitHub Actions publishing source is enabled."
