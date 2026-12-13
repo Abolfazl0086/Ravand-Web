@@ -4,9 +4,9 @@
 The web app is served as a static GitHub Pages site under `/Ravand-Web/`. `index.html` remains the root document to avoid breaking Pages routing and PWA install behavior. Styles and browser scripts are externalized under `assets/css` and `assets/js`. The current extracted files are named/order-prefixed to preserve the original synchronous execution order; this is a compatibility migration, not the final domain-module decomposition.
 
 ## Responsibilities
-- `assets/js/00-application.js`: existing application bootstrap and UI runtime.
-- `assets/js/01-integration.js`: legacy workflow integration layer.
-- `assets/js/02-pwa-install.js`: install/update prompt and PWA lifecycle.
+- `assets/js/core/runtime.js`: existing application bootstrap and UI runtime.
+- `assets/js/core/compatibility-integration.js`: legacy workflow integration layer.
+- `assets/js/features/pwa-install.js`: install/update prompt and PWA lifecycle.
 - `assets/js/features/navigation.js`: page context, mobile drawer lifecycle, and keyboard shortcuts.
 - `assets/js/features/search.js`: one accessible global search controller with keyboard result navigation.
 - `assets/css/modern-ui.css`: the tokenized design layer, grouped navigation, rail/drawer behavior and responsive search.
