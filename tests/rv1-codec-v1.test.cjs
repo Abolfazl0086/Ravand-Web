@@ -4,3 +4,5 @@ test('extracts stable UUID-backed projects, tasks, categories, milestones and no
 test('task dates are converted from rv1 day offsets using the snapshot day anchor',()=>{assert.match(source,/snapshot\.d0/);assert.match(source,/scheduledDate=day\(Number\(snapshot\.d0\)\+Number\(t\.day\)\)/);assert.match(source,/recurrenceOverrides/);});
 test('payload allowlist excludes UI state and attachment bytes',()=>{assert.match(source,/projectCloudId/);assert.match(source,/categoryCloudId/);assert.doesNotMatch(source,/payload:\{[^}]*files:/);assert.doesNotMatch(source,/theme|sidebar|modal|session|access_token/);});
 test('category and milestone identities are disambiguated by parent project',()=>{assert.match(source,/catLocal=\(projectId,categoryId\)/);assert.match(source,/milestoneLocal=\(projectId,milestoneId\)/);});
+
+test('codec extracts board/kanban data from rv1 kb instead of silently omitting it',()=>{assert.match(source,/snapshot\.kb/);assert.match(source,/entityType:'board-task'/);assert.match(source,/boardCloudId/);});
